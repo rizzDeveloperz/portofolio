@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Portal — &lt;RFN/&gt;</title>
+    <title>Admin Portal — &lt;RFN/&gt; Full CMS</title>
     <meta name="robots" content="noindex, nofollow">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -29,7 +29,7 @@
             background-size: 26px 26px;
         }
         .glass-card {
-            background: rgba(255, 253, 247, 0.9);
+            background: rgba(255, 253, 247, 0.92);
             backdrop-filter: blur(16px);
             border: 1px solid rgba(201, 151, 63, 0.25);
             box-shadow: 0 12px 32px -6px rgba(95, 70, 25, 0.08);
@@ -39,6 +39,15 @@
             color: #fff;
         }
         .gold-btn:hover { opacity: 0.94; }
+        .inp {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border-radius: 0.75rem;
+            background: #fff;
+            border: 1px solid rgba(120, 53, 15, 0.2);
+            font-size: 12px;
+        }
+        .inp:focus { outline: none; border-color: #b8863b; }
     </style>
 </head>
 <body class="min-h-screen antialiased">
@@ -54,10 +63,10 @@
         <div class="glass-card max-w-md w-full rounded-3xl p-7 sm:p-9">
             <div class="flex items-center justify-between mb-6">
                 <a href="/" class="font-mono font-bold text-xl text-[#b8863b]">&lt;RFN/&gt;</a>
-                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-900 border border-amber-500/30 font-bold">ADMIN CONSOLE</span>
+                <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-900 border border-amber-500/30 font-bold">FULL SITE CMS</span>
             </div>
-            <h1 class="font-serif text-2xl font-bold mb-1">Portal Admin</h1>
-            <p class="text-xs text-[#6e6150] mb-6">Terhubung ke Google Spreadsheet API Anda. Masukkan password admin untuk masuk.</p>
+            <h1 class="font-serif text-2xl font-bold mb-1">Portal Admin Portofolio</h1>
+            <p class="text-xs text-[#6e6150] mb-6">Kelola seluruh isi website (Hero, About, Perjalanan, Skill, Layanan, Portofolio, Kontak &amp; Footer) melalui Google Apps Script.</p>
 
             <form id="login-form" class="space-y-4">
                 <div>
@@ -65,7 +74,7 @@
                         <label class="block font-mono text-[11px] font-bold text-[#5c5144]">GOOGLE APPS SCRIPT WEB APP URL</label>
                         <span class="font-mono text-[10px] text-emerald-700 bg-emerald-500/15 px-2 py-0.5 rounded-full font-bold">✓ TERHUBUNG</span>
                     </div>
-                    <input id="api-url-input" type="url" required value="https://script.google.com/macros/s/AKfycbxYNSZs_k7fD0RSsoMFP65zBCR6Z4Ixm29TAYDoGTvIGAFfnUhZmQKUB_a_DoZUCEn-/exec"
+                    <input id="api-url-input" type="url" required value="https://script.google.com/macros/s/AKfycbzVkGxhc39BMtWq4-oQerrWwk-PwhUIdx80rNO6cpKw6IJxP9H8jWSeZV2y1T0VM34Q/exec"
                         class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/60 border border-amber-900/20 font-mono text-[11px] text-[#5c5144] focus:outline-none focus:border-amber-600">
                 </div>
                 <div>
@@ -86,14 +95,16 @@
 
     <!-- ══════════════ DASHBOARD VIEW ══════════════ -->
     <div id="dashboard-view" class="hidden">
-        <!-- Top Bar -->
-        <header class="sticky top-0 z-40 bg-[#fbf6ea]/90 backdrop-blur-xl border-b border-amber-900/10">
+        <header class="sticky top-0 z-40 bg-[#fbf6ea]/95 backdrop-blur-xl border-b border-amber-900/10">
             <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
                     <span class="font-mono font-bold text-lg text-[#b8863b]">&lt;RFN/&gt;</span>
-                    <span class="text-xs font-mono text-[#6e6150] hidden sm:inline">/admin — Google Sheets CMS</span>
+                    <span class="text-xs font-mono text-[#6e6150] hidden sm:inline">/admin — Full Google Sheets CMS</span>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button" id="seed-all-btn" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-900 border border-amber-500/30 font-mono text-xs font-bold hover:bg-amber-500/25 flex items-center gap-1.5" title="Isi otomatis semua tab Spreadsheet dengan data bawaan web">
+                        <i class="fas fa-database"></i> Import Semua Default
+                    </button>
                     <button type="button" id="refresh-btn" class="px-3 py-1.5 rounded-lg bg-white border border-amber-900/15 font-mono text-xs hover:border-amber-600 flex items-center gap-1.5">
                         <i class="fas fa-rotate"></i> Sync
                     </button>
@@ -108,128 +119,136 @@
         </header>
 
         <main class="max-w-6xl mx-auto px-4 sm:px-6 py-8">
-            <!-- Stats Cards -->
-            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+            <!-- KPI Bar -->
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-8">
                 <div class="glass-card rounded-2xl p-4">
-                    <div class="font-mono text-[11px] text-[#7c6f5e]">TOTAL PROYEK</div>
-                    <div id="kpi-projects" class="font-mono text-2xl font-bold text-[#b8863b] mt-1">0</div>
+                    <div class="font-mono text-[10px] text-[#7c6f5e]">PROYEK</div>
+                    <div id="kpi-projects" class="font-mono text-xl font-bold text-[#b8863b] mt-1">0</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4">
-                    <div class="font-mono text-[11px] text-[#7c6f5e]">FEATURED</div>
-                    <div id="kpi-featured" class="font-mono text-2xl font-bold text-emerald-700 mt-1">0</div>
+                    <div class="font-mono text-[10px] text-[#7c6f5e]">PERJALANAN</div>
+                    <div id="kpi-exp" class="font-mono text-xl font-bold text-amber-800 mt-1">0</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4">
-                    <div class="font-mono text-[11px] text-[#7c6f5e]">PESAN BARU</div>
-                    <div id="kpi-unread" class="font-mono text-2xl font-bold text-sky-700 mt-1">0</div>
+                    <div class="font-mono text-[10px] text-[#7c6f5e]">SKILLS</div>
+                    <div id="kpi-skills" class="font-mono text-xl font-bold text-emerald-700 mt-1">0</div>
                 </div>
                 <div class="glass-card rounded-2xl p-4">
-                    <div class="font-mono text-[11px] text-[#7c6f5e]">STATUS PUBLIK</div>
-                    <div id="kpi-status" class="font-mono text-xs font-bold text-emerald-700 mt-2 truncate">Aktif</div>
+                    <div class="font-mono text-[10px] text-[#7c6f5e]">LAYANAN</div>
+                    <div id="kpi-services" class="font-mono text-xl font-bold text-cyan-700 mt-1">0</div>
+                </div>
+                <div class="glass-card rounded-2xl p-4 col-span-2 sm:col-span-1">
+                    <div class="font-mono text-[10px] text-[#7c6f5e]">PESAN BARU</div>
+                    <div id="kpi-unread" class="font-mono text-xl font-bold text-sky-700 mt-1">0</div>
                 </div>
             </div>
 
             <!-- Navigation Tabs -->
             <div class="flex flex-wrap gap-2 mb-6">
-                <button type="button" data-tab="projects" class="tab-btn gold-btn px-4 py-2 rounded-xl font-mono text-xs font-bold">
-                    <i class="fas fa-layer-group mr-1.5"></i> Portofolio
+                <button type="button" data-tab="projects" class="tab-btn gold-btn px-3.5 py-2 rounded-xl font-mono text-xs font-bold">
+                    <i class="fas fa-layer-group mr-1"></i> Portofolio
                 </button>
-                <button type="button" data-tab="settings" class="tab-btn bg-white border border-amber-900/15 px-4 py-2 rounded-xl font-mono text-xs font-bold text-[#5c5144]">
-                    <i class="fas fa-sliders mr-1.5"></i> Status &amp; Profil
+                <button type="button" data-tab="experiences" class="tab-btn bg-white border border-amber-900/15 px-3.5 py-2 rounded-xl font-mono text-xs font-bold text-[#5c5144]">
+                    <i class="fas fa-route mr-1"></i> Perjalanan
                 </button>
-                <button type="button" data-tab="messages" class="tab-btn bg-white border border-amber-900/15 px-4 py-2 rounded-xl font-mono text-xs font-bold text-[#5c5144]">
-                    <i class="fas fa-inbox mr-1.5"></i> Inbox Pesan <span id="badge-unread" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-900 text-[10px]">0</span>
+                <button type="button" data-tab="skills" class="tab-btn bg-white border border-amber-900/15 px-3.5 py-2 rounded-xl font-mono text-xs font-bold text-[#5c5144]">
+                    <i class="fas fa-code mr-1"></i> Keahlian
+                </button>
+                <button type="button" data-tab="services" class="tab-btn bg-white border border-amber-900/15 px-3.5 py-2 rounded-xl font-mono text-xs font-bold text-[#5c5144]">
+                    <i class="fas fa-wand-magic-sparkles mr-1"></i> Layanan
+                </button>
+                <button type="button" data-tab="heroabout" class="tab-btn bg-white border border-amber-900/15 px-3.5 py-2 rounded-xl font-mono text-xs font-bold text-[#5c5144]">
+                    <i class="fas fa-id-card mr-1"></i> Hero &amp; Tentang
+                </button>
+                <button type="button" data-tab="contactseo" class="tab-btn bg-white border border-amber-900/15 px-3.5 py-2 rounded-xl font-mono text-xs font-bold text-[#5c5144]">
+                    <i class="fas fa-globe mr-1"></i> Kontak, Sosmed &amp; Footer
+                </button>
+                <button type="button" data-tab="messages" class="tab-btn bg-white border border-amber-900/15 px-3.5 py-2 rounded-xl font-mono text-xs font-bold text-[#5c5144]">
+                    <i class="fas fa-inbox mr-1"></i> Inbox <span id="badge-unread" class="ml-1 px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-900 text-[10px]">0</span>
                 </button>
             </div>
 
             <!-- ═══ TAB 1: PROJECTS ═══ -->
             <section id="panel-projects" class="space-y-6">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <h2 class="font-serif text-xl font-bold">Daftar Proyek di Spreadsheet</h2>
-                    <div class="flex flex-wrap gap-2">
-                        <button type="button" id="seed-btn" class="px-3.5 py-2 rounded-xl bg-white border border-amber-900/20 font-mono text-xs font-semibold hover:border-amber-600">
-                            <i class="fas fa-database text-amber-700 mr-1"></i> Import 7 Proyek Bawaan
-                        </button>
-                        <button type="button" id="new-project-btn" class="gold-btn px-4 py-2 rounded-xl font-mono text-xs font-bold shadow">
-                            <i class="fas fa-plus mr-1"></i> Tambah Proyek
-                        </button>
-                    </div>
+                    <h2 class="font-serif text-xl font-bold">Portofolio &amp; Proyek</h2>
+                    <button type="button" id="new-project-btn" class="gold-btn px-4 py-2 rounded-xl font-mono text-xs font-bold shadow">
+                        <i class="fas fa-plus mr-1"></i> Tambah Proyek
+                    </button>
                 </div>
 
-                <!-- Project Form Modal / Drawer -->
                 <div id="project-editor" class="hidden glass-card rounded-3xl p-6 border-amber-500/40">
                     <div class="flex justify-between items-center mb-4">
                         <h3 id="editor-title" class="font-serif text-lg font-bold">Tambah Proyek Baru</h3>
-                        <button type="button" id="close-editor-btn" class="w-8 h-8 rounded-full bg-amber-900/10 flex items-center justify-center">
-                            <i class="fas fa-times"></i>
-                        </button>
+                        <button type="button" onclick="toggleBox('project-editor', false)" class="w-8 h-8 rounded-full bg-amber-900/10 flex items-center justify-center"><i class="fas fa-times"></i></button>
                     </div>
                     <form id="project-form" class="grid md:grid-cols-2 gap-4 text-xs font-mono">
                         <input type="hidden" id="f-id">
                         <div>
                             <label class="block font-bold mb-1">Tipe Tampilan</label>
-                            <select id="f-type" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <select id="f-type" class="inp">
                                 <option value="featured">Featured (Kartu Besar + Mockup)</option>
                                 <option value="other">Other Projects (Kartu Grid)</option>
                             </select>
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Kategori Filter</label>
-                            <select id="f-category" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <select id="f-category" class="inp">
                                 <option value="bot">Bot &amp; AI (bot)</option>
                                 <option value="web">Web &amp; Game (web)</option>
                             </select>
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Badge Label</label>
-                            <input id="f-badge" type="text" required placeholder="⭐ Featured · WhatsApp Bot" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <input id="f-badge" type="text" required placeholder="⭐ Featured · WhatsApp Bot" class="inp">
                         </div>
                         <div class="grid grid-cols-2 gap-2">
                             <div>
                                 <label class="block font-bold mb-1">Tahun</label>
-                                <input id="f-year" type="text" required placeholder="2026" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                                <input id="f-year" type="text" required placeholder="2026" class="inp">
                             </div>
                             <div>
                                 <label class="block font-bold mb-1">Urutan</label>
-                                <input id="f-sort" type="number" value="1" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                                <input id="f-sort" type="number" value="1" class="inp">
                             </div>
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Judul (Indonesia)</label>
-                            <input id="f-title-id" type="text" required class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <input id="f-title-id" type="text" required class="inp">
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Judul (English)</label>
-                            <input id="f-title-en" type="text" required class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <input id="f-title-en" type="text" required class="inp">
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Deskripsi (Indonesia)</label>
-                            <textarea id="f-desc-id" rows="3" required class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20"></textarea>
+                            <textarea id="f-desc-id" rows="3" required class="inp"></textarea>
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Deskripsi (English)</label>
-                            <textarea id="f-desc-en" rows="3" required class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20"></textarea>
+                            <textarea id="f-desc-en" rows="3" required class="inp"></textarea>
                         </div>
                         <div>
-                            <label class="block font-bold mb-1">Highlights Modal ID (pisahkan dengan | )</label>
-                            <input id="f-hl-id" type="text" placeholder="Fitur 1 | Fitur 2 | Fitur 3" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <label class="block font-bold mb-1">Highlights Modal ID (pisahkan | )</label>
+                            <input id="f-hl-id" type="text" placeholder="Fitur 1 | Fitur 2" class="inp">
                         </div>
                         <div>
-                            <label class="block font-bold mb-1">Highlights Modal EN (pisahkan dengan | )</label>
-                            <input id="f-hl-en" type="text" placeholder="Feature 1 | Feature 2 | Feature 3" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <label class="block font-bold mb-1">Highlights Modal EN (pisahkan | )</label>
+                            <input id="f-hl-en" type="text" placeholder="Feature 1 | Feature 2" class="inp">
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Tech Tags (pisahkan koma)</label>
-                            <input id="f-tags" type="text" required placeholder="Node.js, Baileys, Cron Jobs" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <input id="f-tags" type="text" required placeholder="Node.js, Baileys" class="inp">
                         </div>
                         <div>
                             <label class="block font-bold mb-1">URL Repository / Demo</label>
-                            <input id="f-link" type="text" required value="https://github.com/rizzDeveloperz" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <input id="f-link" type="text" required value="https://github.com/rizzDeveloperz" class="inp">
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Icon FontAwesome &amp; Warna</label>
                             <div class="grid grid-cols-2 gap-2">
-                                <input id="f-icon" type="text" value="fas fa-code" placeholder="fab fa-whatsapp" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
-                                <select id="f-accent" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                                <input id="f-icon" type="text" value="fas fa-code" class="inp">
+                                <select id="f-accent" class="inp">
                                     <option value="emerald">Emerald</option>
                                     <option value="sky">Sky Blue</option>
                                     <option value="amber">Amber Gold</option>
@@ -240,54 +259,558 @@
                         </div>
                         <div>
                             <label class="block font-bold mb-1">Baris Mockup Featured (pisahkan | )</label>
-                            <input id="f-mockup" type="text" placeholder="HEADER | Baris 1 | Baris 2" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                            <input id="f-mockup" type="text" placeholder="HEADER | Baris 1 | Baris 2" class="inp">
                         </div>
                         <div class="md:col-span-2 flex justify-end gap-2 pt-2">
-                            <button type="button" id="cancel-editor-btn" class="px-4 py-2.5 rounded-xl bg-white border border-amber-900/20 font-bold">Batal</button>
-                            <button type="submit" id="save-project-btn" class="gold-btn px-6 py-2.5 rounded-xl font-bold shadow">Simpan ke Google Sheets</button>
+                            <button type="button" onclick="toggleBox('project-editor', false)" class="px-4 py-2.5 rounded-xl bg-white border border-amber-900/20 font-bold">Batal</button>
+                            <button type="submit" class="gold-btn px-6 py-2.5 rounded-xl font-bold shadow">Simpan Proyek</button>
                         </div>
                     </form>
                 </div>
-
-                <!-- Projects List -->
                 <div id="projects-list" class="grid md:grid-cols-2 gap-4"></div>
             </section>
 
-            <!-- ═══ TAB 2: SETTINGS ═══ -->
-            <section id="panel-settings" class="hidden">
-                <div class="glass-card rounded-3xl p-6 max-w-2xl">
-                    <h2 class="font-serif text-xl font-bold mb-4">Pengaturan Status &amp; Statistik</h2>
-                    <form id="settings-form" class="space-y-4 text-xs font-mono">
-                        <div class="grid sm:grid-cols-2 gap-3">
+            <!-- ═══ TAB 2: EXPERIENCES (PERJALANAN) ═══ -->
+            <section id="panel-experiences" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-serif text-xl font-bold">Timeline Perjalanan (Experience)</h2>
+                    <button type="button" id="new-exp-btn" class="gold-btn px-4 py-2 rounded-xl font-mono text-xs font-bold shadow">
+                        <i class="fas fa-plus mr-1"></i> Tambah Milestone
+                    </button>
+                </div>
+
+                <div id="exp-editor" class="hidden glass-card rounded-3xl p-6 border-amber-500/40">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 id="exp-editor-title" class="font-serif text-lg font-bold">Tambah Milestone Perjalanan</h3>
+                        <button type="button" onclick="toggleBox('exp-editor', false)" class="w-8 h-8 rounded-full bg-amber-900/10 flex items-center justify-center"><i class="fas fa-times"></i></button>
+                    </div>
+                    <form id="exp-form" class="grid md:grid-cols-2 gap-4 text-xs font-mono">
+                        <input type="hidden" id="e-id">
+                        <div class="grid grid-cols-3 gap-2">
                             <div>
-                                <label class="block font-bold mb-1">Badge Status (ID)</label>
-                                <input id="s-badge-id" type="text" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                                <label class="block font-bold mb-1">Urutan</label>
+                                <input id="e-sort" type="number" value="1" class="inp">
                             </div>
                             <div>
-                                <label class="block font-bold mb-1">Badge Status (EN)</label>
-                                <input id="s-badge-en" type="text" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                                <label class="block font-bold mb-1">Label Phase</label>
+                                <input id="e-phase" type="text" placeholder="PHASE 03" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Watermark</label>
+                                <input id="e-wm" type="text" placeholder="'24" class="inp">
                             </div>
                         </div>
-                        <div class="grid grid-cols-3 gap-3">
+                        <div class="grid grid-cols-2 gap-2">
                             <div>
-                                <label class="block font-bold mb-1">Total Proyek</label>
-                                <input id="s-projects" type="number" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                                <label class="block font-bold mb-1">Tahun (ID)</label>
+                                <input id="e-year-id" type="text" required placeholder="2024 — Sekarang" class="inp">
                             </div>
                             <div>
-                                <label class="block font-bold mb-1">Tahun Pengalaman</label>
-                                <input id="s-years" type="number" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
-                            </div>
-                            <div>
-                                <label class="block font-bold mb-1">Bahasa / Tech</label>
-                                <input id="s-languages" type="number" class="w-full p-2.5 rounded-xl bg-white border border-amber-900/20">
+                                <label class="block font-bold mb-1">Tahun (EN)</label>
+                                <input id="e-year-en" type="text" required placeholder="2024 — Present" class="inp">
                             </div>
                         </div>
-                        <button type="submit" class="gold-btn px-6 py-3 rounded-xl font-bold shadow">Simpan Pengaturan</button>
+                        <div>
+                            <label class="block font-bold mb-1">Judul Role / Milestone (ID)</label>
+                            <input id="e-title-id" type="text" required class="inp">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Judul Role / Milestone (EN)</label>
+                            <input id="e-title-en" type="text" required class="inp">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Deskripsi (ID)</label>
+                            <textarea id="e-desc-id" rows="3" required class="inp"></textarea>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Deskripsi (EN)</label>
+                            <textarea id="e-desc-en" rows="3" required class="inp"></textarea>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block font-bold mb-1">Badge (ID)</label>
+                                <input id="e-badge-id" type="text" placeholder="Active" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Badge (EN)</label>
+                                <input id="e-badge-en" type="text" placeholder="Active" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Icon &amp; Warna</label>
+                                <div class="flex gap-1">
+                                    <input id="e-icon" type="text" value="fas fa-code" class="inp">
+                                    <select id="e-color" class="inp">
+                                        <option value="cyan">Cyan</option>
+                                        <option value="amber">Amber</option>
+                                        <option value="orange">Orange</option>
+                                        <option value="emerald">Emerald</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Tech Tags (pisahkan koma)</label>
+                            <input id="e-tags" type="text" placeholder="Node.js, Baileys, Telegraf" class="inp">
+                        </div>
+                        <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="toggleBox('exp-editor', false)" class="px-4 py-2.5 rounded-xl bg-white border border-amber-900/20 font-bold">Batal</button>
+                            <button type="submit" class="gold-btn px-6 py-2.5 rounded-xl font-bold shadow">Simpan Perjalanan</button>
+                        </div>
                     </form>
                 </div>
+                <div id="experiences-list" class="grid md:grid-cols-2 gap-4"></div>
             </section>
 
-            <!-- ═══ TAB 3: MESSAGES ═══ -->
+            <!-- ═══ TAB 3: SKILLS (KEAHLIAN) ═══ -->
+            <section id="panel-skills" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-serif text-xl font-bold">Skill &amp; Keahlian</h2>
+                    <button type="button" id="new-skill-btn" class="gold-btn px-4 py-2 rounded-xl font-mono text-xs font-bold shadow">
+                        <i class="fas fa-plus mr-1"></i> Tambah Skill
+                    </button>
+                </div>
+
+                <div id="skill-editor" class="hidden glass-card rounded-3xl p-6 border-amber-500/40">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 id="skill-editor-title" class="font-serif text-lg font-bold">Tambah Skill</h3>
+                        <button type="button" onclick="toggleBox('skill-editor', false)" class="w-8 h-8 rounded-full bg-amber-900/10 flex items-center justify-center"><i class="fas fa-times"></i></button>
+                    </div>
+                    <form id="skill-form" class="grid md:grid-cols-2 gap-4 text-xs font-mono">
+                        <input type="hidden" id="sk-id">
+                        <div>
+                            <label class="block font-bold mb-1">Nama Skill / Teknologi</label>
+                            <input id="sk-name" type="text" required placeholder="JavaScript" class="inp">
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block font-bold mb-1">Kategori</label>
+                                <select id="sk-cat" class="inp">
+                                    <option value="frontend">Frontend &amp; UI</option>
+                                    <option value="backend">Backend &amp; Bots</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Persentase (%)</label>
+                                <input id="sk-pct" type="number" min="1" max="100" value="85" required class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Urutan</label>
+                                <input id="sk-sort" type="number" value="1" class="inp">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Icon FontAwesome &amp; Warna Bar</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input id="sk-icon" type="text" value="fab fa-js" placeholder="fab fa-js" class="inp">
+                                <select id="sk-color" class="inp">
+                                    <option value="amber">Amber Gold</option>
+                                    <option value="sky">Sky Blue</option>
+                                    <option value="orange">Orange</option>
+                                    <option value="indigo">Indigo</option>
+                                    <option value="emerald">Emerald</option>
+                                    <option value="purple">Purple</option>
+                                    <option value="cyan">Cyan</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Sub-Tags (pisahkan koma)</label>
+                            <input id="sk-tags" type="text" placeholder="ES6+, DOM API, Async/Await, GSAP" class="inp">
+                        </div>
+                        <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="toggleBox('skill-editor', false)" class="px-4 py-2.5 rounded-xl bg-white border border-amber-900/20 font-bold">Batal</button>
+                            <button type="submit" class="gold-btn px-6 py-2.5 rounded-xl font-bold shadow">Simpan Skill</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="skills-list" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- ═══ TAB 4: SERVICES (LAYANAN) ═══ -->
+            <section id="panel-services" class="hidden space-y-6">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <h2 class="font-serif text-xl font-bold">Layanan (Services)</h2>
+                    <button type="button" id="new-service-btn" class="gold-btn px-4 py-2 rounded-xl font-mono text-xs font-bold shadow">
+                        <i class="fas fa-plus mr-1"></i> Tambah Layanan
+                    </button>
+                </div>
+
+                <div id="service-editor" class="hidden glass-card rounded-3xl p-6 border-amber-500/40">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 id="service-editor-title" class="font-serif text-lg font-bold">Tambah Layanan</h3>
+                        <button type="button" onclick="toggleBox('service-editor', false)" class="w-8 h-8 rounded-full bg-amber-900/10 flex items-center justify-center"><i class="fas fa-times"></i></button>
+                    </div>
+                    <form id="service-form" class="grid md:grid-cols-2 gap-4 text-xs font-mono">
+                        <input type="hidden" id="sv-id">
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block font-bold mb-1">Urutan</label>
+                                <input id="sv-sort" type="number" value="1" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Highlight Popular?</label>
+                                <select id="sv-popular" class="inp">
+                                    <option value="false">Normal</option>
+                                    <option value="true">★ Popular (Emas)</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Warna Aksen</label>
+                                <select id="sv-color" class="inp">
+                                    <option value="cyan">Cyan</option>
+                                    <option value="sky">Sky</option>
+                                    <option value="amber">Amber</option>
+                                    <option value="emerald">Emerald</option>
+                                    <option value="purple">Purple</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <label class="block font-bold mb-1">Badge (ID)</label>
+                                <input id="sv-badge-id" type="text" placeholder="EST. 3–5 HARI" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Badge (EN)</label>
+                                <input id="sv-badge-en" type="text" placeholder="EST. 3–5 DAYS" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Icon</label>
+                                <input id="sv-icon" type="text" value="fas fa-window-restore" class="inp">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Judul Layanan (ID)</label>
+                            <input id="sv-title-id" type="text" required class="inp">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Judul Layanan (EN)</label>
+                            <input id="sv-title-en" type="text" required class="inp">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Deskripsi (ID)</label>
+                            <textarea id="sv-desc-id" rows="2" required class="inp"></textarea>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Deskripsi (EN)</label>
+                            <textarea id="sv-desc-en" rows="2" required class="inp"></textarea>
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Poin Fitur ID (pisahkan | )</label>
+                            <input id="sv-b-id" type="text" placeholder="Poin 1 | Poin 2 | Poin 3" class="inp">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Poin Fitur EN (pisahkan | )</label>
+                            <input id="sv-b-en" type="text" placeholder="Point 1 | Point 2 | Point 3" class="inp">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Tech Tags (pisahkan koma)</label>
+                            <input id="sv-tags" type="text" placeholder="HTML, Tailwind, GSAP" class="inp">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Topik Otomatis Saat Tombol Diklik</label>
+                            <input id="sv-topic" type="text" placeholder="Landing Page Modern" class="inp">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Teks Tombol CTA (ID)</label>
+                            <input id="sv-cta-id" type="text" value="Pilih Layanan Ini" class="inp">
+                        </div>
+                        <div>
+                            <label class="block font-bold mb-1">Teks Tombol CTA (EN)</label>
+                            <input id="sv-cta-en" type="text" value="Select This Service" class="inp">
+                        </div>
+                        <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+                            <button type="button" onclick="toggleBox('service-editor', false)" class="px-4 py-2.5 rounded-xl bg-white border border-amber-900/20 font-bold">Batal</button>
+                            <button type="submit" class="gold-btn px-6 py-2.5 rounded-xl font-bold shadow">Simpan Layanan</button>
+                        </div>
+                    </form>
+                </div>
+                <div id="services-list" class="grid md:grid-cols-3 gap-4"></div>
+            </section>
+
+            <!-- ═══ TAB 5: HERO, ABOUT, DEV PASS & MARQUEE ═══ -->
+            <section id="panel-heroabout" class="hidden">
+                <form id="heroabout-form" class="space-y-6 text-xs font-mono">
+                    <!-- HERO CARD -->
+                    <div class="glass-card rounded-3xl p-6 space-y-4">
+                        <h2 class="font-serif text-xl font-bold text-[#241f1a]">1. Bagian Hero (Beranda Utama)</h2>
+                        <div class="grid sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Status Badge (ID)</label>
+                                <input id="ha-badge-id" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Status Badge (EN)</label>
+                                <input id="ha-badge-en" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Koordinat / Lokasi</label>
+                                <input id="ha-location" type="text" placeholder="06°12'S · JAKARTA, ID" class="inp">
+                            </div>
+                        </div>
+                        <div class="grid sm:grid-cols-4 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Nama Baris 1</label>
+                                <input id="ha-name1" type="text" placeholder="Rizqi" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Nama Baris 2 (Italic)</label>
+                                <input id="ha-name2" type="text" placeholder="Fadhillah" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Nama Baris 3</label>
+                                <input id="ha-name3" type="text" placeholder="Nursalim" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">URL Foto Profil</label>
+                                <input id="ha-avatar" type="text" placeholder="me.png atau https://..." class="inp">
+                            </div>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Greeting (ID)</label>
+                                <input id="ha-hello-id" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Greeting (EN)</label>
+                                <input id="ha-hello-en" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Role Tagline (ID)</label>
+                                <input id="ha-role-id" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Role Tagline (EN)</label>
+                                <input id="ha-role-en" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Teks Ketik Otomatis / Typewriter ID (pisahkan | )</label>
+                                <input id="ha-tw-id" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Teks Ketik Otomatis / Typewriter EN (pisahkan | )</label>
+                                <input id="ha-tw-en" type="text" class="inp">
+                            </div>
+                        </div>
+                        <div class="grid sm:grid-cols-3 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Chip 1 (ID / EN)</label>
+                                <div class="grid grid-cols-2 gap-1"><input id="ha-c1-id" class="inp"><input id="ha-c1-en" class="inp"></div>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Chip 2 (ID / EN)</label>
+                                <div class="grid grid-cols-2 gap-1"><input id="ha-c2-id" class="inp"><input id="ha-c2-en" class="inp"></div>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Chip 3 (ID / EN)</label>
+                                <div class="grid grid-cols-2 gap-1"><input id="ha-c3-id" class="inp"><input id="ha-c3-en" class="inp"></div>
+                            </div>
+                        </div>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Terminal Hero — Filosofi &amp; Status</label>
+                                <div class="grid grid-cols-2 gap-2">
+                                    <input id="ha-term-phil" placeholder="cat philosophy.txt output" class="inp">
+                                    <input id="ha-term-stat" placeholder="echo $STATUS output" class="inp">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Marquee Tech Strip (Icon::Label | Icon::Label)</label>
+                                <input id="ha-marquee" type="text" class="inp">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ABOUT & DEV PASS CARD -->
+                    <div class="glass-card rounded-3xl p-6 space-y-4">
+                        <h2 class="font-serif text-xl font-bold text-[#241f1a]">2. Bagian Tentang Saya (About), Dev Pass &amp; Statistik</h2>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Paragraf Utama About (ID — boleh pakai &lt;strong&gt;)</label>
+                                <textarea id="ha-about-p1-id" rows="3" class="inp"></textarea>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Paragraf Utama About (EN)</label>
+                                <textarea id="ha-about-p1-en" rows="3" class="inp"></textarea>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Quote / Filosofi About (ID)</label>
+                                <textarea id="ha-about-p2-id" rows="2" class="inp"></textarea>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Quote / Filosofi About (EN)</label>
+                                <textarea id="ha-about-p2-en" rows="2" class="inp"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="grid md:grid-cols-3 gap-3 pt-2">
+                            <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-900/10 space-y-1.5">
+                                <div class="font-bold text-amber-900">Pilar 1</div>
+                                <input id="ha-p1t-id" placeholder="Judul ID" class="inp">
+                                <input id="ha-p1t-en" placeholder="Judul EN" class="inp">
+                                <input id="ha-p1d-id" placeholder="Deskripsi ID" class="inp">
+                                <input id="ha-p1d-en" placeholder="Deskripsi EN" class="inp">
+                            </div>
+                            <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-900/10 space-y-1.5">
+                                <div class="font-bold text-amber-900">Pilar 2</div>
+                                <input id="ha-p2t-id" placeholder="Judul ID" class="inp">
+                                <input id="ha-p2t-en" placeholder="Judul EN" class="inp">
+                                <input id="ha-p2d-id" placeholder="Deskripsi ID" class="inp">
+                                <input id="ha-p2d-en" placeholder="Deskripsi EN" class="inp">
+                            </div>
+                            <div class="p-3 rounded-2xl bg-amber-50/60 border border-amber-900/10 space-y-1.5">
+                                <div class="font-bold text-amber-900">Pilar 3</div>
+                                <input id="ha-p3t-id" placeholder="Judul ID" class="inp">
+                                <input id="ha-p3t-en" placeholder="Judul EN" class="inp">
+                                <input id="ha-p3d-id" placeholder="Deskripsi ID" class="inp">
+                                <input id="ha-p3d-en" placeholder="Deskripsi EN" class="inp">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block font-bold mb-1">Daftar Teknologi di About (Nama::URL | Nama — pisahkan | )</label>
+                            <input id="ha-about-tech" type="text" class="inp">
+                        </div>
+
+                        <div class="grid sm:grid-cols-3 gap-3 pt-2">
+                            <div>
+                                <label class="block font-bold mb-1">Dev Pass Header &amp; Status</label>
+                                <div class="grid grid-cols-2 gap-1">
+                                    <input id="ha-dp-head" placeholder="DEV PASS // ID-2026" class="inp">
+                                    <input id="ha-dp-stat" placeholder="VERIFIED" class="inp">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Dev Pass Nama &amp; Handle</label>
+                                <div class="grid grid-cols-2 gap-1">
+                                    <input id="ha-dp-name" placeholder="Rizqi F. Nursalim" class="inp">
+                                    <input id="ha-dp-handle" placeholder="@rizzDeveloperz" class="inp">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Dev Pass Lokasi &amp; Role Strip</label>
+                                <div class="grid grid-cols-2 gap-1">
+                                    <input id="ha-dp-loc" placeholder="Indonesia" class="inp">
+                                    <input id="ha-dp-role" placeholder="ROLE: WEB + BOT AUTOMATION" class="inp">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-3 pt-2">
+                            <div>
+                                <label class="block font-bold mb-1">Angka Proyek (+)</label>
+                                <input id="s-projects" type="number" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Angka Tahun (+)</label>
+                                <input id="s-years" type="number" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Angka Bahasa/Tech (+)</label>
+                                <input id="s-languages" type="number" class="inp">
+                            </div>
+                        </div>
+
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" class="gold-btn px-6 py-3 rounded-xl font-bold shadow">Simpan Hero &amp; Tentang</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ═══ TAB 6: CONTACT, SOCIALS, FOOTER & SEO ═══ -->
+            <section id="panel-contactseo" class="hidden">
+                <form id="contactseo-form" class="space-y-6 text-xs font-mono">
+                    <div class="glass-card rounded-3xl p-6 space-y-4">
+                        <h2 class="font-serif text-xl font-bold text-[#241f1a]">Kontak &amp; Sosial Media (Tersinkron ke Seluruh Halaman)</h2>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Alamat Email</label>
+                                <input id="cs-email" type="email" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Username Telegram (tanpa @)</label>
+                                <input id="cs-tg" type="text" placeholder="thisriz" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Username Instagram (tanpa @)</label>
+                                <input id="cs-ig" type="text" placeholder="rizqiifadhillah" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Username GitHub (tanpa @)</label>
+                                <input id="cs-gh" type="text" placeholder="rizzDeveloperz" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Subjudul Kontak (ID)</label>
+                                <input id="cs-sub-id" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Subjudul Kontak (EN)</label>
+                                <input id="cs-sub-en" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Status Terminal Contact</label>
+                                <input id="cs-status" type="text" placeholder="Open to opportunities 🚀" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Quick Topic Chips (Label::Topik | ...)</label>
+                                <input id="cs-topics" type="text" class="inp">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-card rounded-3xl p-6 space-y-4">
+                        <h2 class="font-serif text-xl font-bold text-[#241f1a]">Brand, Footer &amp; SEO Website</h2>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block font-bold mb-1">Brand Logo Navbar</label>
+                                <input id="cs-logo" type="text" placeholder="<RFN/>" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Subjudul Layanan (ID)</label>
+                                <input id="cs-srv-sub-id" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Subjudul Layanan (EN)</label>
+                                <input id="cs-srv-sub-en" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Footer Ticker Running Text (pisahkan | )</label>
+                                <input id="cs-ticker" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Footer Made-By HTML (ID)</label>
+                                <input id="cs-made-id" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Footer Made-By HTML (EN)</label>
+                                <input id="cs-made-en" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Copyright (ID)</label>
+                                <input id="cs-copy-id" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">Copyright (EN)</label>
+                                <input id="cs-copy-en" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">SEO Title Browser</label>
+                                <input id="cs-seo-title" type="text" class="inp">
+                            </div>
+                            <div>
+                                <label class="block font-bold mb-1">SEO Meta Description</label>
+                                <input id="cs-seo-desc" type="text" class="inp">
+                            </div>
+                        </div>
+                        <div class="flex justify-end pt-2">
+                            <button type="submit" class="gold-btn px-6 py-3 rounded-xl font-bold shadow">Simpan Kontak, Footer &amp; SEO</button>
+                        </div>
+                    </div>
+                </form>
+            </section>
+
+            <!-- ═══ TAB 7: MESSAGES ═══ -->
             <section id="panel-messages" class="hidden space-y-4">
                 <h2 class="font-serif text-xl font-bold">Pesan Masuk dari Form Kontak</h2>
                 <div id="messages-list" class="space-y-3"></div>
@@ -296,103 +819,226 @@
     </div>
 
     <script>
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxYNSZs_k7fD0RSsoMFP65zBCR6Z4Ixm29TAYDoGTvIGAFfnUhZmQKUB_a_DoZUCEn-/exec';
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbzVkGxhc39BMtWq4-oQerrWwk-PwhUIdx80rNO6cpKw6IJxP9H8jWSeZV2y1T0VM34Q/exec';
     const STORAGE_URL_KEY = 'rfn_sheets_api_url';
     const SESSION_PASS_KEY = 'rfn_admin_pass';
 
     let apiUrl = localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_API_URL;
     let adminPass = sessionStorage.getItem(SESSION_PASS_KEY) || '';
-    let state = { projects: [], settings: {}, messages: [] };
+    let state = { projects: [], experiences: [], skills: [], services: [], settings: {}, messages: [] };
 
-    const DEFAULT_SEED_PROJECTS = [
-        {
-            id: 'debt-bot', type: 'featured', category: 'bot',
-            badge: '⭐ Featured · WhatsApp Bot', year: '2024 — 2025',
-            title_id: 'RFN × Indokuota Debt Bot', title_en: 'RFN × Indokuota Debt Bot',
-            desc_id: 'Bot WhatsApp manajemen hutang & piutang berbasis Node.js dengan fitur rate limiting, auto-backup harian, dashboard ASCII + leaderboard, timezone WIB, dan sistem multi-command yang canggih.',
-            desc_en: 'WhatsApp debt & receivables management bot built with Node.js — featuring rate limiting, daily auto-backup, ASCII dashboard + leaderboard, WIB timezone, and powerful multi-commands.',
-            highlights_id: 'Dashboard laporan ASCII rapi + leaderboard transaksi harian | Penjadwalan Cron auto-backup JSON setiap pukul 00:00 WIB | Proteksi anti-spam rate limiting & kontrol izin admin grup',
-            highlights_en: 'Clean ASCII ledger dashboard + daily transaction leaderboard | Automated daily Cron JSON backups at 00:00 WIB | Anti-spam rate limiting & group admin permission controls',
-            tags: 'Node.js, Baileys, WhatsApp API, Cron Jobs',
-            link: 'https://github.com/rizzDeveloperz', icon: 'fab fa-whatsapp', accent_color: 'emerald',
-            mockup_lines: '📊 INDOKUOTA LEDGER [WIB] | ├─ Total Piutang : Rp 4.850.000 | ├─ Auto-Backup : 00:00 WIB ✅ | └─ Rate-Limit : Active (Anti-Spam)',
-            sort_order: 1
-        },
-        {
-            id: 'zxcv-ai', type: 'featured', category: 'bot',
-            badge: '🤖 AI Bot · Telegram', year: '2025',
-            title_id: 'ZxcV AI - RFN', title_en: 'ZxcV AI - RFN',
-            desc_id: 'Bot Telegram AI multi-fitur dengan Gemini API, identity-locked responses, role-based access control, rate limiting, inline keyboards, dan 6 tools terintegrasi — TikTok/IG DL, Spotify, FF & IG stalk.',
-            desc_en: 'Multi-feature Telegram AI bot powered by Gemini API — identity-locked responses, role-based access control, rate limiting, inline keyboards, and 6 integrated tools.',
-            highlights_id: 'Integrasi Gemini API dengan konteks percakapan & identity lock | Downloader media (TikTok, Instagram, Spotify) tanpa watermark | Role-Based Access Control (Owner / Premium / User) & rate limiter',
-            highlights_en: 'Gemini API integration with conversational context & identity lock | Watermark-free media downloader (TikTok, Instagram, Spotify) | Role-Based Access Control (Owner / Premium / User) & rate limiter',
-            tags: 'Node.js, Telegraf v4, Gemini API, RBAC',
-            link: 'https://github.com/rizzDeveloperz', icon: 'fab fa-telegram-plane', accent_color: 'sky',
-            mockup_lines: '⚡ ZxcV AI — Telegraf v4 | Gemini AI + RBAC + 6 Integrated Tools | 🎵 Spotify / TT · ✨ Gemini Chat',
-            sort_order: 2
-        },
-        {
-            id: 'portfolio-v2', type: 'featured', category: 'web',
-            badge: '✦ Live Architecture', year: '2026',
-            title_id: 'Portfolio v2 — RFN', title_en: 'Portfolio v2 — RFN',
-            desc_id: 'Portofolio ini! Single-file dengan custom cursor, ScrollTrigger per-halaman, 3D tilt cards, glassmorphism hangat, bilingual ID/EN toggle, dan Brittany Chiang-style sidebars.',
-            desc_en: 'This portfolio! Single-file with custom cursor, per-page ScrollTrigger, 3D tilt cards, warm glassmorphism, bilingual ID/EN toggle, and Brittany Chiang-style sidebars.',
-            highlights_id: '7 koreografi GSAP ScrollTrigger unik untuk tiap section | Terminal interaktif di Hero & Live JSON Payload di Contact | Integrasi Google Sheets CMS + Portal Admin',
-            highlights_en: '7 unique GSAP ScrollTrigger choreographies per section | Live interactive shell in Hero & JSON payload in Contact | Google Sheets CMS + Admin Portal integration',
-            tags: 'Tailwind CSS, GSAP, i18n, Editorial UI',
-            link: '#home', icon: 'fas fa-layer-group', accent_color: 'amber',
-            mockup_lines: '<RFN/> Editorial Motion UI | ├─ 7 Per-Page GSAP Choreographies | ├─ Bilingual ID/EN + Google Sheets CMS | └─ 3D Tilt + Custom Cursor',
-            sort_order: 3
-        },
-        {
-            id: 'vibe-landing', type: 'other', category: 'web',
-            badge: '🚧 WIP', year: '2025',
-            title_id: 'Vibe Landing Page', title_en: 'Vibe Landing Page',
-            desc_id: 'Landing page modern dengan animasi interaktif dan performa optimal.',
-            desc_en: 'Modern landing page with interactive animations and optimal performance.',
-            highlights_id: 'Struktur HTML5 semantik & skor performa tinggi | Animasi mikro-interaksi GSAP ringan',
-            highlights_en: 'Semantic HTML5 structure & high performance score | Lightweight GSAP micro-interactions',
-            tags: 'HTML5, Tailwind, GSAP',
-            link: 'https://github.com/rizzDeveloperz', icon: 'fas fa-window-maximize', accent_color: 'cyan',
-            mockup_lines: '', sort_order: 4
-        },
-        {
-            id: 'tg-auto', type: 'other', category: 'bot',
-            badge: '✅ Done', year: '2024',
-            title_id: 'Telegram Bot Automasi', title_en: 'Telegram Automation Bot',
-            desc_id: 'Bot cerdas untuk mengelola grup Telegram dan memberikan notifikasi otomatis.',
-            desc_en: 'Smart bot for managing Telegram groups and providing automated notifications.',
-            highlights_id: 'Auto-welcome member baru & filter tautan spam | Arsitektur modular berbasis Node.js & Telegraf',
-            highlights_en: 'Auto-welcome new members & spam link filtering | Modular Node.js & Telegraf architecture',
-            tags: 'Node.js, Telegraf, Cron',
-            link: 'https://github.com/rizzDeveloperz', icon: 'fab fa-telegram-plane', accent_color: 'sky',
-            mockup_lines: '', sort_order: 5
-        },
-        {
-            id: 'analytics-dash', type: 'other', category: 'web',
-            badge: '🚧 WIP', year: '2025',
-            title_id: 'Dashboard Analitik', title_en: 'Analytics Dashboard',
-            desc_id: 'Dashboard interaktif yang menampilkan data real-time dengan grafik yang indah.',
-            desc_en: 'Interactive dashboard displaying real-time data with beautiful charts.',
-            highlights_id: 'Grafik interaktif responsif dengan Chart.js | Filter rentang waktu & ringkasan KPI otomatis',
-            highlights_en: 'Responsive interactive charts with Chart.js | Time-range filtering & automated KPI summaries',
-            tags: 'JavaScript, Chart.js, REST API',
-            link: 'https://github.com/rizzDeveloperz', icon: 'fas fa-chart-line', accent_color: 'purple',
-            mockup_lines: '', sort_order: 6
-        },
-        {
-            id: 'flappy-bird', type: 'other', category: 'web',
-            badge: '🎮 Playable', year: '2024',
-            title_id: 'Simple Flappy Bird', title_en: 'Simple Flappy Bird',
-            desc_id: 'Game Flappy Bird sederhana berbasis HTML5 Canvas, ringan dan bisa langsung dimainkan di browser.',
-            desc_en: 'A simple HTML5 Canvas Flappy Bird game — lightweight and playable straight from the browser.',
-            highlights_id: 'Render 60fps murni tanpa library eksternal | Mendukung kontrol sentuh mobile & keyboard desktop',
-            highlights_en: 'Pure 60fps rendering without external libraries | Supports mobile touch & desktop controls',
-            tags: 'JavaScript, HTML5 Canvas, Game Dev',
-            link: 'https://rfnofficial.my.id/flappy', icon: 'fas fa-dove', accent_color: 'sky',
-            mockup_lines: '', sort_order: 7
+    const DEFAULTS = {
+        projects: [
+            {
+                id: 'debt-bot', type: 'featured', category: 'bot',
+                badge: '⭐ Featured · WhatsApp Bot', year: '2024 — 2025',
+                title_id: 'RFN × Indokuota Debt Bot', title_en: 'RFN × Indokuota Debt Bot',
+                desc_id: 'Bot WhatsApp manajemen hutang & piutang berbasis Node.js dengan fitur rate limiting, auto-backup harian, dashboard ASCII + leaderboard, timezone WIB, dan sistem multi-command yang canggih.',
+                desc_en: 'WhatsApp debt & receivables management bot built with Node.js — featuring rate limiting, daily auto-backup, ASCII dashboard + leaderboard, WIB timezone, and powerful multi-commands.',
+                highlights_id: 'Dashboard laporan ASCII rapi + leaderboard transaksi harian | Penjadwalan Cron auto-backup JSON setiap pukul 00:00 WIB | Proteksi anti-spam rate limiting & kontrol izin admin grup',
+                highlights_en: 'Clean ASCII ledger dashboard + daily transaction leaderboard | Automated daily Cron JSON backups at 00:00 WIB | Anti-spam rate limiting & group admin permission controls',
+                tags: 'Node.js, Baileys, WhatsApp API, Cron Jobs',
+                link: 'https://github.com/rizzDeveloperz', icon: 'fab fa-whatsapp', accent_color: 'emerald',
+                mockup_lines: '📊 INDOKUOTA LEDGER [WIB] | ├─ Total Piutang : Rp 4.850.000 | ├─ Auto-Backup : 00:00 WIB ✅ | └─ Rate-Limit : Active (Anti-Spam)',
+                sort_order: 1
+            },
+            {
+                id: 'zxcv-ai', type: 'featured', category: 'bot',
+                badge: '🤖 AI Bot · Telegram', year: '2025',
+                title_id: 'ZxcV AI - RFN', title_en: 'ZxcV AI - RFN',
+                desc_id: 'Bot Telegram AI multi-fitur dengan Gemini API, identity-locked responses, role-based access control, rate limiting, inline keyboards, dan 6 tools terintegrasi — TikTok/IG DL, Spotify, FF & IG stalk.',
+                desc_en: 'Multi-feature Telegram AI bot powered by Gemini API — identity-locked responses, role-based access control, rate limiting, inline keyboards, and 6 integrated tools.',
+                highlights_id: 'Integrasi Gemini API dengan konteks percakapan & identity lock | Downloader media (TikTok, Instagram, Spotify) tanpa watermark | Role-Based Access Control (Owner / Premium / User) & rate limiter',
+                highlights_en: 'Gemini API integration with conversational context & identity lock | Watermark-free media downloader (TikTok, Instagram, Spotify) | Role-Based Access Control (Owner / Premium / User) & rate limiter',
+                tags: 'Node.js, Telegraf v4, Gemini API, RBAC',
+                link: 'https://github.com/rizzDeveloperz', icon: 'fab fa-telegram-plane', accent_color: 'sky',
+                mockup_lines: '⚡ ZxcV AI — Telegraf v4 | Gemini AI + RBAC + 6 Integrated Tools | 🎵 Spotify / TT · ✨ Gemini Chat',
+                sort_order: 2
+            },
+            {
+                id: 'portfolio-v2', type: 'featured', category: 'web',
+                badge: '✦ Live Architecture', year: '2026',
+                title_id: 'Portfolio v2 — RFN', title_en: 'Portfolio v2 — RFN',
+                desc_id: 'Portofolio ini! Single-file dengan custom cursor, ScrollTrigger per-halaman, 3D tilt cards, glassmorphism hangat, bilingual ID/EN toggle, dan Brittany Chiang-style sidebars.',
+                desc_en: 'This portfolio! Single-file with custom cursor, per-page ScrollTrigger, 3D tilt cards, warm glassmorphism, bilingual ID/EN toggle, and Brittany Chiang-style sidebars.',
+                highlights_id: '7 koreografi GSAP ScrollTrigger unik untuk tiap section | Terminal interaktif di Hero & Live JSON Payload di Contact | Integrasi Full Google Sheets CMS + Portal Admin',
+                highlights_en: '7 unique GSAP ScrollTrigger choreographies per section | Live interactive shell in Hero & JSON payload in Contact | Full Google Sheets CMS + Admin Portal integration',
+                tags: 'Tailwind CSS, GSAP, i18n, Editorial UI',
+                link: '#home', icon: 'fas fa-layer-group', accent_color: 'amber',
+                mockup_lines: '<RFN/> Editorial Motion UI | ├─ 7 Per-Page GSAP Choreographies | ├─ Bilingual ID/EN + Full Sheets CMS | └─ 3D Tilt + Custom Cursor',
+                sort_order: 3
+            },
+            {
+                id: 'vibe-landing', type: 'other', category: 'web',
+                badge: '🚧 WIP', year: '2025',
+                title_id: 'Vibe Landing Page', title_en: 'Vibe Landing Page',
+                desc_id: 'Landing page modern dengan animasi interaktif dan performa optimal.',
+                desc_en: 'Modern landing page with interactive animations and optimal performance.',
+                highlights_id: 'Struktur HTML5 semantik & skor performa tinggi | Animasi mikro-interaksi GSAP ringan',
+                highlights_en: 'Semantic HTML5 structure & high performance score | Lightweight GSAP micro-interactions',
+                tags: 'HTML5, Tailwind, GSAP',
+                link: 'https://github.com/rizzDeveloperz', icon: 'fas fa-window-maximize', accent_color: 'cyan',
+                mockup_lines: '', sort_order: 4
+            },
+            {
+                id: 'tg-auto', type: 'other', category: 'bot',
+                badge: '✅ Done', year: '2024',
+                title_id: 'Telegram Bot Automasi', title_en: 'Telegram Automation Bot',
+                desc_id: 'Bot cerdas untuk mengelola grup Telegram dan memberikan notifikasi otomatis.',
+                desc_en: 'Smart bot for managing Telegram groups and providing automated notifications.',
+                highlights_id: 'Auto-welcome member baru & filter tautan spam | Arsitektur modular berbasis Node.js & Telegraf',
+                highlights_en: 'Auto-welcome new members & spam link filtering | Modular Node.js & Telegraf architecture',
+                tags: 'Node.js, Telegraf, Cron',
+                link: 'https://github.com/rizzDeveloperz', icon: 'fab fa-telegram-plane', accent_color: 'sky',
+                mockup_lines: '', sort_order: 5
+            },
+            {
+                id: 'analytics-dash', type: 'other', category: 'web',
+                badge: '🚧 WIP', year: '2025',
+                title_id: 'Dashboard Analitik', title_en: 'Analytics Dashboard',
+                desc_id: 'Dashboard interaktif yang menampilkan data real-time dengan grafik yang indah.',
+                desc_en: 'Interactive dashboard displaying real-time data with beautiful charts.',
+                highlights_id: 'Grafik interaktif responsif dengan Chart.js | Filter rentang waktu & ringkasan KPI otomatis',
+                highlights_en: 'Responsive interactive charts with Chart.js | Time-range filtering & automated KPI summaries',
+                tags: 'JavaScript, Chart.js, REST API',
+                link: 'https://github.com/rizzDeveloperz', icon: 'fas fa-chart-line', accent_color: 'purple',
+                mockup_lines: '', sort_order: 6
+            },
+            {
+                id: 'flappy-bird', type: 'other', category: 'web',
+                badge: '🎮 Playable', year: '2024',
+                title_id: 'Simple Flappy Bird', title_en: 'Simple Flappy Bird',
+                desc_id: 'Game Flappy Bird sederhana berbasis HTML5 Canvas, ringan dan bisa langsung dimainkan di browser.',
+                desc_en: 'A simple HTML5 Canvas Flappy Bird game — lightweight and playable straight from the browser.',
+                highlights_id: 'Render 60fps murni tanpa library eksternal | Mendukung kontrol sentuh mobile & keyboard desktop',
+                highlights_en: 'Pure 60fps rendering without external libraries | Supports mobile touch & desktop controls',
+                tags: 'JavaScript, HTML5 Canvas, Game Dev',
+                link: 'https://rfnofficial.my.id/flappy', icon: 'fas fa-dove', accent_color: 'sky',
+                mockup_lines: '', sort_order: 7
+            }
+        ],
+        experiences: [
+            {
+                id: 'exp-1', sort_order: 1, phase_label: 'PHASE 03', watermark_year: "'24",
+                year_id: '2024 — Sekarang', year_en: '2024 — Present',
+                title_id: 'Freelance Bot Developer', title_en: 'Freelance Bot Developer',
+                desc_id: 'Membangun bot WhatsApp & Telegram untuk klien — mulai dari debt management, grup automation, hingga AI-powered bots dengan Gemini API. Fokus pada arsitektur yang clean, scalable, dan fitur-rich.',
+                desc_en: 'Building WhatsApp & Telegram bots for clients — from debt management and group automation to AI-powered bots with Gemini API. Focused on clean, scalable, feature-rich architecture.',
+                badge_id: 'Active', badge_en: 'Active', badge_icon: 'fas fa-code',
+                tags: 'Node.js, Baileys, Telegraf, Gemini', dot_color: 'cyan'
+            },
+            {
+                id: 'exp-2', sort_order: 2, phase_label: 'PHASE 02', watermark_year: "'23",
+                year_id: '2023', year_en: '2023',
+                title_id: 'Mulai Belajar Web Dev', title_en: 'Started Web Development',
+                desc_id: 'Self-taught journey — menguasai HTML, CSS, JavaScript, dan fundamental web development. Mulai membangun project pertama dan menemukan filosofi "Vibe Coding".',
+                desc_en: 'Self-taught journey — mastering HTML, CSS, JavaScript, and web fundamentals. Built first projects and discovered the Vibe Coding philosophy.',
+                badge_id: 'Self-taught', badge_en: 'Self-taught', badge_icon: 'fas fa-graduation-cap',
+                tags: 'HTML5, CSS3, JavaScript', dot_color: 'amber'
+            },
+            {
+                id: 'exp-3', sort_order: 3, phase_label: 'PHASE 01', watermark_year: "'22",
+                year_id: '2022', year_en: '2022',
+                title_id: 'Eksplorasi Scripting & Python', title_en: 'Scripting & Python Exploration',
+                desc_id: 'Mulai coding dengan Python untuk automation dan scripting. Bereksperimen dengan berbagai API dan membangun tool-tool kecil untuk kebutuhan sehari-hari.',
+                desc_en: 'Started coding with Python for automation and scripting. Experimented with various APIs and built small tools for everyday needs.',
+                badge_id: 'Origin', badge_en: 'Origin', badge_icon: 'fas fa-rocket',
+                tags: 'Python, Automation, REST API', dot_color: 'orange'
+            }
+        ],
+        skills: [
+            { id: 'sk-js', sort_order: 1, name: 'JavaScript', category: 'frontend', percent: 85, icon: 'fab fa-js', color: 'amber', tags: 'ES6+, DOM API, Async/Await, GSAP' },
+            { id: 'sk-py', sort_order: 2, name: 'Python', category: 'backend', percent: 75, icon: 'fab fa-python', color: 'sky', tags: 'Scripting, Automation, REST API' },
+            { id: 'sk-html', sort_order: 3, name: 'HTML5', category: 'frontend', percent: 95, icon: 'fab fa-html5', color: 'orange', tags: 'Semantic, Accessibility, SEO' },
+            { id: 'sk-css', sort_order: 4, name: 'CSS3 / Tailwind', category: 'frontend', percent: 90, icon: 'fab fa-css3-alt', color: 'indigo', tags: 'Flexbox, Grid, Animation, Glassmorphism' },
+            { id: 'sk-node', sort_order: 5, name: 'Node.js', category: 'backend', percent: 70, icon: 'fab fa-node-js', color: 'emerald', tags: 'Baileys, Express, Cron, Telegraf v4, Gemini API' },
+            { id: 'sk-git', sort_order: 6, name: 'Git / GitHub', category: 'backend', percent: 78, icon: 'fab fa-git-alt', color: 'orange', tags: 'Version Control, Branching, Open Source' }
+        ],
+        services: [
+            {
+                id: 'srv-1', sort_order: 1, badge_id: 'EST. 3–5 HARI', badge_en: 'EST. 3–5 DAYS', is_popular: 'false',
+                icon: 'fas fa-window-restore', accent_color: 'cyan',
+                title_id: 'Landing Page Modern', title_en: 'Modern Landing Pages',
+                desc_id: 'Halaman promosi responsif dengan animasi halus, struktur SEO, dan CTA yang jelas.',
+                desc_en: 'Responsive promo pages with smooth animation, SEO structure, and clear calls to action.',
+                bullets_id: 'Animasi GSAP & Micro-interaction | SEO Meta & Performa Cepat | Responsif Mobile & Desktop',
+                bullets_en: 'GSAP Animations & Micro-interactions | SEO Structure & Fast Load | Mobile & Desktop Responsive',
+                tags: 'HTML, Tailwind, GSAP', topic_value: 'Landing Page Modern',
+                cta_id: 'Pilih Layanan Ini', cta_en: 'Select This Service'
+            },
+            {
+                id: 'srv-2', sort_order: 2, badge_id: '★ POPULAR', badge_en: '★ POPULAR', is_popular: 'true',
+                icon: 'fas fa-robot', accent_color: 'sky',
+                title_id: 'Bot Automation', title_en: 'Bot Automation',
+                desc_id: 'Bot WhatsApp dan Telegram untuk notifikasi, manajemen grup, scraping ringan, dan workflow harian.',
+                desc_en: 'WhatsApp and Telegram bots for notifications, group management, light scraping, and daily workflows.',
+                bullets_id: 'WhatsApp Baileys / Telegram API | Integrasi Gemini AI & Webhook | Auto-Backup, Cron & Role Control',
+                bullets_en: 'WhatsApp Baileys / Telegram API | Gemini AI & Webhook Integration | Auto-Backup, Cron & Role Control',
+                tags: 'Node.js, Telegraf, Gemini', topic_value: 'Bot Automation (WhatsApp / Telegram)',
+                cta_id: 'Pilih Layanan Ini', cta_en: 'Select This Service'
+            },
+            {
+                id: 'srv-3', sort_order: 3, badge_id: 'EST. 1–3 HARI', badge_en: 'EST. 1–3 DAYS', is_popular: 'false',
+                icon: 'fas fa-wand-magic-sparkles', accent_color: 'amber',
+                title_id: 'UI Cleanup & Debugging', title_en: 'UI Cleanup & Debugging',
+                desc_id: 'Perbaikan bug visual, dark/light mode, interaksi JavaScript, dan layout mobile agar tampil lebih profesional.',
+                desc_en: 'Visual bug fixes, theme polish, JavaScript interactions, and mobile layout refinement.',
+                bullets_id: 'Audit & Perbaikan Layout Mobile | Upgrade Animasi & Transisi UI | Clean Code & Bug Fixing JS',
+                bullets_en: 'Mobile Layout Audit & Fixes | Animation & UI Transition Upgrade | Clean Code & JS Bug Fixing',
+                tags: 'Debug, Responsive, Polish', topic_value: 'UI Cleanup & Debugging',
+                cta_id: 'Pilih Layanan Ini', cta_en: 'Select This Service'
+            }
+        ],
+        settings: {
+            brand_logo: { id: '<RFN/>', en: '<RFN/>' },
+            seo_title: { id: 'Rizqi Fadhillah Nursalim - Freelance Web Developer & Bot Automation', en: 'Rizqi Fadhillah Nursalim - Freelance Web Developer & Bot Automation' },
+            seo_desc: { id: 'Rizqi Fadhillah Nursalim, freelance web developer & bot automation asal Indonesia. Landing page modern, bot WhatsApp/Telegram, dan UI rapi untuk klien.', en: 'Rizqi Fadhillah Nursalim, freelance web developer & bot automation developer from Indonesia.' },
+            hero_badge: { id: 'Tersedia untuk proyek baru', en: 'Available for new projects' },
+            hero_location: { id: "06°12'S · JAKARTA, ID", en: "06°12'S · JAKARTA, ID" },
+            hero_avatar: { id: 'me.png', en: 'me.png' },
+            hero_name_1: { id: 'Rizqi', en: 'Rizqi' },
+            hero_name_2: { id: 'Fadhillah', en: 'Fadhillah' },
+            hero_name_3: { id: 'Nursalim', en: 'Nursalim' },
+            hero_hello: { id: '// Halo, Dunia! Saya', en: "// Hello, World! I'm" },
+            hero_role_tag: { id: 'Freelance Web Developer & Bot Automation', en: 'Freelance Web Developer & Bot Automation' },
+            hero_typewriter: { id: 'Web Developer. | Node.js Engineer. | Penggemar Python. | UI Designer. | Vibe Coder.', en: 'Web Developer. | Node.js Engineer. | Python Enthusiast. | UI Designer. | Vibe Coder.' },
+            hero_chip_1: { id: 'Bot Otomasi', en: 'Bot Automation' },
+            hero_chip_2: { id: 'Web Modern', en: 'Modern Web' },
+            hero_chip_3: { id: 'UI Rapi', en: 'Clean UI' },
+            term_philosophy: { id: '"Vibe Coding — code that feels alive."', en: '"Vibe Coding — code that feels alive."' },
+            term_status: { id: 'Ready for new collaborations ✨', en: 'Ready for new collaborations ✨' },
+            marquee_items: { id: 'fab fa-js text-amber-500::JAVASCRIPT | fab fa-node-js text-emerald-600::NODE.JS | fab fa-python text-sky-600::PYTHON | fab fa-telegram-plane text-cyan-600::TELEGRAF V4 | fab fa-whatsapp text-green-600::BAILEYS WA | fas fa-robot text-purple-600::GEMINI API | fab fa-css3-alt text-indigo-600::TAILWIND CSS | fas fa-bolt text-amber-600::GSAP | fab fa-git-alt text-orange-600::GIT / GITHUB | fas fa-code text-rose-500::VIBE CODING', en: '' },
+            about_p1: { id: 'Halo! Saya <strong class="text-[#241f1a]">Rizqi Fadhillah Nursalim</strong>, seorang <strong class="text-[#241f1a]">freelance web developer &amp; bot automation</strong> yang antusias dengan dunia teknologi. Saya senang mengubah masalah kompleks menjadi antarmuka website yang indah dan bot otomasi yang bekerja lancar di balik layar.', en: 'Hello! I am <strong class="text-[#241f1a]">Rizqi Fadhillah Nursalim</strong>, a <strong class="text-[#241f1a]">freelance web developer &amp; bot automation</strong> developer enthusiastic about technology. I love turning complex problems into beautiful website interfaces and automation bots that run smoothly behind the scenes.' },
+            about_p2: { id: 'Filosofi saya adalah <em class="text-cyan-700 font-semibold not-italic">"Vibe Coding"</em> — kode yang tidak hanya berfungsi, tetapi juga rapi, mudah dibaca, dan memberikan pengalaman visual yang memukau.', en: 'My philosophy is <em class="text-cyan-700 font-semibold not-italic">"Vibe Coding"</em> — code that not only works, but is also clean, readable, and provides a stunning visual experience.' },
+            pillar1_t: { id: 'Cepat & Ringan', en: 'Fast & Lightweight' },
+            pillar1_d: { id: 'Performa optimal di mobile & desktop', en: 'Optimal performance on mobile & desktop' },
+            pillar2_t: { id: 'UI Editorial Rapi', en: 'Clean Editorial UI' },
+            pillar2_d: { id: 'Tipografi, kontras & mikro-interaksi', en: 'Typography, contrast & micro-interactions' },
+            pillar3_t: { id: 'Otomasi Andal', en: 'Reliable Automation' },
+            pillar3_d: { id: 'Bot 24/7 dengan error-handling rapi', en: '24/7 bots with clean error handling' },
+            about_tech_list: { id: 'JavaScript (ES6+) | Node.js::https://nodejs.org/ | Python::https://www.python.org/ | Tailwind CSS::https://tailwindcss.com/ | HTML5 / CSS3 | WA Baileys::https://github.com/WhiskeySockets/Baileys', en: '' },
+            devpass_header: { id: 'DEV PASS // ID-2026', en: 'DEV PASS // ID-2026' },
+            devpass_status: { id: 'VERIFIED', en: 'VERIFIED' },
+            devpass_name: { id: 'Rizqi F. Nursalim', en: 'Rizqi F. Nursalim' },
+            devpass_handle: { id: '@rizzDeveloperz', en: '@rizzDeveloperz' },
+            devpass_location: { id: 'Indonesia', en: 'Indonesia' },
+            devpass_role: { id: 'ROLE: WEB + BOT AUTOMATION', en: 'ROLE: WEB + BOT AUTOMATION' },
+            stat_projects: { id: '7', en: '7' },
+            stat_years: { id: '4', en: '4' },
+            stat_languages: { id: '5', en: '5' },
+            services_sub: { id: 'Sebagai freelance web developer & bot automation, mulai dari landing page sampai bot automasi, fokusnya tetap sama: cepat dipakai, rapi dikembangkan, dan enak dilihat.', en: 'As a freelance web developer & bot automation developer, I go from landing pages to automation bots — the focus stays the same: fast to use, clean to maintain, and polished on screen.' },
+            social_email: { id: 'rizqifadhillah31@gmail.com', en: 'rizqifadhillah31@gmail.com' },
+            social_telegram: { id: 'thisriz', en: 'thisriz' },
+            social_instagram: { id: 'rizqiifadhillah', en: 'rizqiifadhillah' },
+            social_github: { id: 'rizzDeveloperz', en: 'rizzDeveloperz' },
+            contact_sub: { id: "Ada proyek seru? Let's collab dan build sesuatu yang keren!", en: "Have a cool project? Let's collab and build something awesome!" },
+            contact_status: { id: 'Open to opportunities 🚀', en: 'Open to opportunities 🚀' },
+            contact_topics: { id: 'Landing Page::Landing Page Modern | Bot WA::Bot WhatsApp | Bot Telegram::Bot Telegram AI | UI Polish::UI Cleanup & Debugging', en: 'Landing Page::Modern Landing Page | WA Bot::WhatsApp Bot | Telegram Bot::Telegram AI Bot | UI Polish::UI Cleanup & Debugging' },
+            footer_ticker: { id: 'VIBE CODING | BOT DEVELOPMENT | WEB MODERN | NODE.JS | UI POLISH | GSAP MAGIC | GEMINI API | OPEN SOURCE', en: 'VIBE CODING | BOT DEVELOPMENT | MODERN WEB | NODE.JS | UI POLISH | GSAP MAGIC | GEMINI API | OPEN SOURCE' },
+            footer_made: { id: 'Dibuat dengan <i class="fas fa-heart text-cyan-600 mx-1"></i> &amp; <i class="fas fa-coffee text-amber-600 mx-1"></i> oleh <span class="text-[#241f1a] font-bold">Rizqi Fadhillah Nursalim</span>', en: 'Made with <i class="fas fa-heart text-cyan-600 mx-1"></i> &amp; <i class="fas fa-coffee text-amber-600 mx-1"></i> by <span class="text-[#241f1a] font-bold">Rizqi Fadhillah Nursalim</span>' },
+            footer_rights: { id: '© 2026 Hak Cipta Dilindungi.', en: '© 2026 All Rights Reserved.' }
         }
-    ];
+    };
 
     function showToast(msg, ok = true) {
         const t = document.getElementById('toast');
@@ -406,6 +1052,13 @@
     function esc(str) {
         return String(str ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
     }
+
+    window.toggleBox = (id, show) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.toggle('hidden', !show);
+        if (show) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
 
     async function apiCall(payload) {
         const res = await fetch(apiUrl, {
@@ -446,6 +1099,9 @@
         try {
             const data = await apiCall({ action: 'get_admin_data' });
             state.projects = data.projects || [];
+            state.experiences = data.experiences || [];
+            state.skills = data.skills || [];
+            state.services = data.services || [];
             state.settings = data.settings || {};
             state.messages = data.messages || [];
 
@@ -458,27 +1114,26 @@
         }
     }
 
+    const sv = (k, langKey = 'id', fallback = '') => state.settings[k]?.[langKey] || DEFAULTS.settings[k]?.[langKey] || fallback;
+
     function renderAll() {
         document.getElementById('kpi-projects').textContent = state.projects.length;
-        document.getElementById('kpi-featured').textContent = state.projects.filter(p => p.type === 'featured').length;
+        document.getElementById('kpi-exp').textContent = state.experiences.length;
+        document.getElementById('kpi-skills').textContent = state.skills.length;
+        document.getElementById('kpi-services').textContent = state.services.length;
         const unreadCount = state.messages.filter(m => m.status === 'Unread').length;
         document.getElementById('kpi-unread').textContent = unreadCount;
         document.getElementById('badge-unread').textContent = unreadCount;
-        document.getElementById('kpi-status').textContent = state.settings.hero_badge?.id || 'Aktif';
 
+        // 1. Projects List
         const pList = document.getElementById('projects-list');
-        if (!state.projects.length) {
-            pList.innerHTML = `<div class="md:col-span-2 glass-card rounded-2xl p-8 text-center font-mono text-xs text-[#6e6150]">
-                Spreadsheet masih kosong. Klik <strong>"Import 7 Proyek Bawaan"</strong> atau <strong>"Tambah Proyek"</strong>.
-            </div>`;
-        } else {
-            pList.innerHTML = state.projects.map(p => `
+        pList.innerHTML = !state.projects.length
+            ? `<div class="md:col-span-2 glass-card rounded-2xl p-8 text-center font-mono text-xs text-[#6e6150]">Belum ada proyek di Spreadsheet. Klik <strong>"Import Semua Default"</strong> di atas atau <strong>"Tambah Proyek"</strong>.</div>`
+            : state.projects.map(p => `
                 <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
                     <div>
                         <div class="flex items-center justify-between gap-2 mb-2">
-                            <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-900 border border-amber-500/30 font-bold">
-                                #${esc(p.sort_order)} · ${esc(p.type).toUpperCase()} · ${esc(p.category).toUpperCase()}
-                            </span>
+                            <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-900 border border-amber-500/30 font-bold">#${esc(p.sort_order)} · ${esc(p.type).toUpperCase()} · ${esc(p.category).toUpperCase()}</span>
                             <span class="font-mono text-[11px] text-[#7c6f5e]">${esc(p.year)}</span>
                         </div>
                         <h3 class="font-bold text-base text-[#241f1a]">${esc(p.title_id)}</h3>
@@ -487,25 +1142,151 @@
                     <div class="flex items-center justify-between pt-3 border-t border-amber-900/10 font-mono text-xs">
                         <span class="text-[11px] text-[#7c6f5e] truncate max-w-[55%]">${esc(p.tags)}</span>
                         <div class="flex gap-2">
-                            <button type="button" onclick="editProject('${esc(p.id)}')" class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-900 font-bold hover:bg-amber-500/25">Edit</button>
-                            <button type="button" onclick="deleteProject('${esc(p.id)}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-700 font-bold hover:bg-rose-500/20">Hapus</button>
+                            <button type="button" onclick="editProject('${esc(p.id)}')" class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-900 font-bold">Edit</button>
+                            <button type="button" onclick="deleteItem('delete_project','${esc(p.id)}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-700 font-bold">Hapus</button>
                         </div>
                     </div>
-                </div>
-            `).join('');
-        }
+                </div>`).join('');
 
-        document.getElementById('s-badge-id').value = state.settings.hero_badge?.id || 'Tersedia untuk proyek baru';
-        document.getElementById('s-badge-en').value = state.settings.hero_badge?.en || 'Available for new projects';
-        document.getElementById('s-projects').value = state.settings.stat_projects?.id || '7';
-        document.getElementById('s-years').value = state.settings.stat_years?.id || '4';
-        document.getElementById('s-languages').value = state.settings.stat_languages?.id || '5';
+        // 2. Experiences List
+        const eList = document.getElementById('experiences-list');
+        eList.innerHTML = !state.experiences.length
+            ? `<div class="md:col-span-2 glass-card rounded-2xl p-8 text-center font-mono text-xs text-[#6e6150]">Belum ada milestone di Spreadsheet. Klik <strong>"Import Semua Default"</strong> atau <strong>"Tambah Milestone"</strong>.</div>`
+            : state.experiences.map(e => `
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2">
+                            <span class="font-mono text-[10px] px-2.5 py-0.5 rounded-full bg-cyan-500/15 text-cyan-900 font-bold">#${esc(e.sort_order)} · ${esc(e.phase_label)} · ${esc(e.year_id)}</span>
+                            <span class="font-mono text-[11px] text-[#7c6f5e]">${esc(e.badge_id)}</span>
+                        </div>
+                        <h3 class="font-bold text-base text-[#241f1a]">${esc(e.title_id)}</h3>
+                        <p class="text-xs text-[#5c5144] mt-1 line-clamp-2">${esc(e.desc_id)}</p>
+                    </div>
+                    <div class="flex items-center justify-between pt-3 border-t border-amber-900/10 font-mono text-xs">
+                        <span class="text-[11px] text-[#7c6f5e] truncate max-w-[55%]">${esc(e.tags)}</span>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="editExperience('${esc(e.id)}')" class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-900 font-bold">Edit</button>
+                            <button type="button" onclick="deleteItem('delete_experience','${esc(e.id)}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-700 font-bold">Hapus</button>
+                        </div>
+                    </div>
+                </div>`).join('');
 
+        // 3. Skills List
+        const skList = document.getElementById('skills-list');
+        skList.innerHTML = !state.skills.length
+            ? `<div class="sm:col-span-3 glass-card rounded-2xl p-8 text-center font-mono text-xs text-[#6e6150]">Belum ada skill di Spreadsheet. Klik <strong>"Import Semua Default"</strong> atau <strong>"Tambah Skill"</strong>.</div>`
+            : state.skills.map(sk => `
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between font-mono text-xs mb-1">
+                            <span class="font-bold text-[#241f1a]"><i class="${esc(sk.icon)} mr-1.5 text-amber-700"></i>${esc(sk.name)}</span>
+                            <span class="px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-800 font-bold">${esc(sk.percent)}%</span>
+                        </div>
+                        <div class="font-mono text-[10px] text-[#7c6f5e] mb-2">#${esc(sk.sort_order)} · ${esc(sk.category)}</div>
+                        <p class="text-[11px] font-mono text-[#5c5144]">${esc(sk.tags)}</p>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-2 border-t border-amber-900/10 font-mono text-xs">
+                        <button type="button" onclick="editSkill('${esc(sk.id)}')" class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-900 font-bold">Edit</button>
+                        <button type="button" onclick="deleteItem('delete_skill','${esc(sk.id)}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-700 font-bold">Hapus</button>
+                    </div>
+                </div>`).join('');
+
+        // 4. Services List
+        const svList = document.getElementById('services-list');
+        svList.innerHTML = !state.services.length
+            ? `<div class="md:col-span-3 glass-card rounded-2xl p-8 text-center font-mono text-xs text-[#6e6150]">Belum ada layanan di Spreadsheet. Klik <strong>"Import Semua Default"</strong> atau <strong>"Tambah Layanan"</strong>.</div>`
+            : state.services.map(s => `
+                <div class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-3">
+                    <div>
+                        <div class="flex items-center justify-between font-mono text-[10px] mb-2">
+                            <span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-900 font-bold">${esc(s.badge_id)}</span>
+                            <span>#${esc(s.sort_order)}</span>
+                        </div>
+                        <h3 class="font-bold text-base text-[#241f1a]">${esc(s.title_id)}</h3>
+                        <p class="text-xs text-[#5c5144] mt-1 line-clamp-2">${esc(s.desc_id)}</p>
+                    </div>
+                    <div class="flex justify-end gap-2 pt-3 border-t border-amber-900/10 font-mono text-xs">
+                        <button type="button" onclick="editService('${esc(s.id)}')" class="px-3 py-1 rounded-lg bg-amber-500/15 text-amber-900 font-bold">Edit</button>
+                        <button type="button" onclick="deleteItem('delete_service','${esc(s.id)}')" class="px-3 py-1 rounded-lg bg-rose-500/10 text-rose-700 font-bold">Hapus</button>
+                    </div>
+                </div>`).join('');
+
+        // 5. Fill Hero & About Form
+        document.getElementById('ha-badge-id').value = sv('hero_badge', 'id');
+        document.getElementById('ha-badge-en').value = sv('hero_badge', 'en');
+        document.getElementById('ha-location').value = sv('hero_location', 'id');
+        document.getElementById('ha-name1').value = sv('hero_name_1', 'id');
+        document.getElementById('ha-name2').value = sv('hero_name_2', 'id');
+        document.getElementById('ha-name3').value = sv('hero_name_3', 'id');
+        document.getElementById('ha-avatar').value = sv('hero_avatar', 'id');
+        document.getElementById('ha-hello-id').value = sv('hero_hello', 'id');
+        document.getElementById('ha-hello-en').value = sv('hero_hello', 'en');
+        document.getElementById('ha-role-id').value = sv('hero_role_tag', 'id');
+        document.getElementById('ha-role-en').value = sv('hero_role_tag', 'en');
+        document.getElementById('ha-tw-id').value = sv('hero_typewriter', 'id');
+        document.getElementById('ha-tw-en').value = sv('hero_typewriter', 'en');
+        document.getElementById('ha-c1-id').value = sv('hero_chip_1', 'id');
+        document.getElementById('ha-c1-en').value = sv('hero_chip_1', 'en');
+        document.getElementById('ha-c2-id').value = sv('hero_chip_2', 'id');
+        document.getElementById('ha-c2-en').value = sv('hero_chip_2', 'en');
+        document.getElementById('ha-c3-id').value = sv('hero_chip_3', 'id');
+        document.getElementById('ha-c3-en').value = sv('hero_chip_3', 'en');
+        document.getElementById('ha-term-phil').value = sv('term_philosophy', 'id');
+        document.getElementById('ha-term-stat').value = sv('term_status', 'id');
+        document.getElementById('ha-marquee').value = sv('marquee_items', 'id');
+
+        document.getElementById('ha-about-p1-id').value = sv('about_p1', 'id');
+        document.getElementById('ha-about-p1-en').value = sv('about_p1', 'en');
+        document.getElementById('ha-about-p2-id').value = sv('about_p2', 'id');
+        document.getElementById('ha-about-p2-en').value = sv('about_p2', 'en');
+        document.getElementById('ha-p1t-id').value = sv('pillar1_t', 'id');
+        document.getElementById('ha-p1t-en').value = sv('pillar1_t', 'en');
+        document.getElementById('ha-p1d-id').value = sv('pillar1_d', 'id');
+        document.getElementById('ha-p1d-en').value = sv('pillar1_d', 'en');
+        document.getElementById('ha-p2t-id').value = sv('pillar2_t', 'id');
+        document.getElementById('ha-p2t-en').value = sv('pillar2_t', 'en');
+        document.getElementById('ha-p2d-id').value = sv('pillar2_d', 'id');
+        document.getElementById('ha-p2d-en').value = sv('pillar2_d', 'en');
+        document.getElementById('ha-p3t-id').value = sv('pillar3_t', 'id');
+        document.getElementById('ha-p3t-en').value = sv('pillar3_t', 'en');
+        document.getElementById('ha-p3d-id').value = sv('pillar3_d', 'id');
+        document.getElementById('ha-p3d-en').value = sv('pillar3_d', 'en');
+        document.getElementById('ha-about-tech').value = sv('about_tech_list', 'id');
+        document.getElementById('ha-dp-head').value = sv('devpass_header', 'id');
+        document.getElementById('ha-dp-stat').value = sv('devpass_status', 'id');
+        document.getElementById('ha-dp-name').value = sv('devpass_name', 'id');
+        document.getElementById('ha-dp-handle').value = sv('devpass_handle', 'id');
+        document.getElementById('ha-dp-loc').value = sv('devpass_location', 'id');
+        document.getElementById('ha-dp-role').value = sv('devpass_role', 'id');
+        document.getElementById('s-projects').value = sv('stat_projects', 'id');
+        document.getElementById('s-years').value = sv('stat_years', 'id');
+        document.getElementById('s-languages').value = sv('stat_languages', 'id');
+
+        // 6. Fill Contact, Socials, Footer & SEO Form
+        document.getElementById('cs-email').value = sv('social_email', 'id');
+        document.getElementById('cs-tg').value = sv('social_telegram', 'id');
+        document.getElementById('cs-ig').value = sv('social_instagram', 'id');
+        document.getElementById('cs-gh').value = sv('social_github', 'id');
+        document.getElementById('cs-sub-id').value = sv('contact_sub', 'id');
+        document.getElementById('cs-sub-en').value = sv('contact_sub', 'en');
+        document.getElementById('cs-status').value = sv('contact_status', 'id');
+        document.getElementById('cs-topics').value = sv('contact_topics', 'id');
+        document.getElementById('cs-logo').value = sv('brand_logo', 'id');
+        document.getElementById('cs-srv-sub-id').value = sv('services_sub', 'id');
+        document.getElementById('cs-srv-sub-en').value = sv('services_sub', 'en');
+        document.getElementById('cs-ticker').value = sv('footer_ticker', 'id');
+        document.getElementById('cs-made-id').value = sv('footer_made', 'id');
+        document.getElementById('cs-made-en').value = sv('footer_made', 'en');
+        document.getElementById('cs-copy-id').value = sv('footer_rights', 'id');
+        document.getElementById('cs-copy-en').value = sv('footer_rights', 'en');
+        document.getElementById('cs-seo-title').value = sv('seo_title', 'id');
+        document.getElementById('cs-seo-desc').value = sv('seo_desc', 'id');
+
+        // 7. Messages List
         const mList = document.getElementById('messages-list');
-        if (!state.messages.length) {
-            mList.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center font-mono text-xs text-[#6e6150]">Belum ada pesan masuk.</div>`;
-        } else {
-            mList.innerHTML = state.messages.map(m => `
+        mList.innerHTML = !state.messages.length
+            ? `<div class="glass-card rounded-2xl p-8 text-center font-mono text-xs text-[#6e6150]">Belum ada pesan masuk.</div>`
+            : state.messages.map(m => `
                 <div class="glass-card rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div>
                         <div class="flex items-center gap-2 font-mono text-xs mb-1">
@@ -519,11 +1300,11 @@
                         ${m.status === 'Unread' ? `<button type="button" onclick="setMsgStatus('${esc(m.id)}','Replied')" class="px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-800 font-bold">Tandai Dibaca</button>` : ''}
                         <button type="button" onclick="setMsgStatus('${esc(m.id)}','DELETE')" class="px-3 py-1.5 rounded-lg bg-rose-500/10 text-rose-700 font-bold">Hapus</button>
                     </div>
-                </div>
-            `).join('');
-        }
+                </div>`).join('');
     }
 
+    // Tab switching
+    const TAB_KEYS = ['projects', 'experiences', 'skills', 'services', 'heroabout', 'contactseo', 'messages'];
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.tab-btn').forEach(b => {
@@ -532,25 +1313,27 @@
             });
             btn.classList.add('gold-btn');
             btn.classList.remove('bg-white', 'border', 'border-amber-900/15', 'text-[#5c5144]');
-            ['projects', 'settings', 'messages'].forEach(t => {
-                document.getElementById('panel-' + t).classList.toggle('hidden', btn.dataset.tab !== t);
-            });
+            TAB_KEYS.forEach(t => document.getElementById('panel-' + t).classList.toggle('hidden', btn.dataset.tab !== t));
         });
     });
 
-    const editor = document.getElementById('project-editor');
+    window.deleteItem = async (action, id) => {
+        if (!confirm('Hapus item ini dari Google Spreadsheet?')) return;
+        try {
+            await apiCall({ action, id });
+            await loadDashboard();
+            showToast('Berhasil dihapus!');
+        } catch (err) { showToast(err.message, false); }
+    };
+
+    // ── Projects Handlers ──
     document.getElementById('new-project-btn').addEventListener('click', () => {
         document.getElementById('project-form').reset();
         document.getElementById('f-id').value = 'proj-' + Date.now();
         document.getElementById('f-sort').value = state.projects.length + 1;
         document.getElementById('editor-title').textContent = 'Tambah Proyek Baru';
-        editor.classList.remove('hidden');
-        editor.scrollIntoView({ behavior: 'smooth' });
+        toggleBox('project-editor', true);
     });
-    ['close-editor-btn', 'cancel-editor-btn'].forEach(id => {
-        document.getElementById(id).addEventListener('click', () => editor.classList.add('hidden'));
-    });
-
     window.editProject = (id) => {
         const p = state.projects.find(x => String(x.id) === String(id));
         if (!p) return;
@@ -572,15 +1355,10 @@
         document.getElementById('f-icon').value = p.icon || 'fas fa-code';
         document.getElementById('f-accent').value = p.accent_color || 'amber';
         document.getElementById('f-mockup').value = p.mockup_lines || '';
-        editor.classList.remove('hidden');
-        editor.scrollIntoView({ behavior: 'smooth' });
+        toggleBox('project-editor', true);
     };
-
     document.getElementById('project-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const btn = document.getElementById('save-project-btn');
-        btn.disabled = true;
-        btn.textContent = 'Menyimpan...';
         try {
             await apiCall({
                 action: 'save_project',
@@ -604,56 +1382,266 @@
                     mockup_lines: document.getElementById('f-mockup').value
                 }
             });
-            editor.classList.add('hidden');
+            toggleBox('project-editor', false);
             await loadDashboard();
-            showToast('Proyek tersimpan ke Google Sheets!');
-        } catch (err) {
-            showToast(err.message, false);
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Simpan ke Google Sheets';
-        }
+            showToast('Proyek tersimpan!');
+        } catch (err) { showToast(err.message, false); }
     });
 
-    window.deleteProject = async (id) => {
-        if (!confirm('Hapus proyek ini dari Google Spreadsheet?')) return;
-        try {
-            await apiCall({ action: 'delete_project', id });
-            await loadDashboard();
-            showToast('Proyek dihapus.');
-        } catch (err) {
-            showToast(err.message, false);
-        }
+    // ── Experiences Handlers ──
+    document.getElementById('new-exp-btn').addEventListener('click', () => {
+        document.getElementById('exp-form').reset();
+        document.getElementById('e-id').value = 'exp-' + Date.now();
+        document.getElementById('e-sort').value = state.experiences.length + 1;
+        document.getElementById('exp-editor-title').textContent = 'Tambah Milestone Perjalanan';
+        toggleBox('exp-editor', true);
+    });
+    window.editExperience = (id) => {
+        const e = state.experiences.find(x => String(x.id) === String(id));
+        if (!e) return;
+        document.getElementById('exp-editor-title').textContent = 'Edit Milestone: ' + e.title_id;
+        document.getElementById('e-id').value = e.id;
+        document.getElementById('e-sort').value = e.sort_order || 1;
+        document.getElementById('e-phase').value = e.phase_label || '';
+        document.getElementById('e-wm').value = e.watermark_year || '';
+        document.getElementById('e-year-id').value = e.year_id || '';
+        document.getElementById('e-year-en').value = e.year_en || '';
+        document.getElementById('e-title-id').value = e.title_id || '';
+        document.getElementById('e-title-en').value = e.title_en || '';
+        document.getElementById('e-desc-id').value = e.desc_id || '';
+        document.getElementById('e-desc-en').value = e.desc_en || '';
+        document.getElementById('e-badge-id').value = e.badge_id || '';
+        document.getElementById('e-badge-en').value = e.badge_en || '';
+        document.getElementById('e-icon').value = e.badge_icon || 'fas fa-code';
+        document.getElementById('e-color').value = e.dot_color || 'cyan';
+        document.getElementById('e-tags').value = e.tags || '';
+        toggleBox('exp-editor', true);
     };
-
-    document.getElementById('seed-btn').addEventListener('click', async () => {
-        if (!confirm('Import 7 proyek bawaan ke Google Sheets? (Data lama di sheet Projects akan ditimpa)')) return;
+    document.getElementById('exp-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
         try {
-            await apiCall({ action: 'seed_defaults', projects: DEFAULT_SEED_PROJECTS });
+            await apiCall({
+                action: 'save_experience',
+                experience: {
+                    id: document.getElementById('e-id').value,
+                    sort_order: document.getElementById('e-sort').value,
+                    phase_label: document.getElementById('e-phase').value,
+                    watermark_year: document.getElementById('e-wm').value,
+                    year_id: document.getElementById('e-year-id').value,
+                    year_en: document.getElementById('e-year-en').value,
+                    title_id: document.getElementById('e-title-id').value,
+                    title_en: document.getElementById('e-title-en').value,
+                    desc_id: document.getElementById('e-desc-id').value,
+                    desc_en: document.getElementById('e-desc-en').value,
+                    badge_id: document.getElementById('e-badge-id').value,
+                    badge_en: document.getElementById('e-badge-en').value,
+                    badge_icon: document.getElementById('e-icon').value,
+                    dot_color: document.getElementById('e-color').value,
+                    tags: document.getElementById('e-tags').value
+                }
+            });
+            toggleBox('exp-editor', false);
             await loadDashboard();
-            showToast('7 proyek awal berhasil di-import!');
-        } catch (err) {
-            showToast(err.message, false);
-        }
+            showToast('Perjalanan tersimpan!');
+        } catch (err) { showToast(err.message, false); }
     });
 
-    document.getElementById('settings-form').addEventListener('submit', async (e) => {
+    // ── Skills Handlers ──
+    document.getElementById('new-skill-btn').addEventListener('click', () => {
+        document.getElementById('skill-form').reset();
+        document.getElementById('sk-id').value = 'sk-' + Date.now();
+        document.getElementById('sk-sort').value = state.skills.length + 1;
+        document.getElementById('skill-editor-title').textContent = 'Tambah Skill';
+        toggleBox('skill-editor', true);
+    });
+    window.editSkill = (id) => {
+        const sk = state.skills.find(x => String(x.id) === String(id));
+        if (!sk) return;
+        document.getElementById('skill-editor-title').textContent = 'Edit Skill: ' + sk.name;
+        document.getElementById('sk-id').value = sk.id;
+        document.getElementById('sk-name').value = sk.name;
+        document.getElementById('sk-cat').value = sk.category;
+        document.getElementById('sk-pct').value = sk.percent;
+        document.getElementById('sk-sort').value = sk.sort_order || 1;
+        document.getElementById('sk-icon').value = sk.icon || 'fas fa-code';
+        document.getElementById('sk-color').value = sk.color || 'amber';
+        document.getElementById('sk-tags').value = sk.tags || '';
+        toggleBox('skill-editor', true);
+    };
+    document.getElementById('skill-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+            await apiCall({
+                action: 'save_skill',
+                skill: {
+                    id: document.getElementById('sk-id').value,
+                    sort_order: document.getElementById('sk-sort').value,
+                    name: document.getElementById('sk-name').value,
+                    category: document.getElementById('sk-cat').value,
+                    percent: document.getElementById('sk-pct').value,
+                    icon: document.getElementById('sk-icon').value,
+                    color: document.getElementById('sk-color').value,
+                    tags: document.getElementById('sk-tags').value
+                }
+            });
+            toggleBox('skill-editor', false);
+            await loadDashboard();
+            showToast('Skill tersimpan!');
+        } catch (err) { showToast(err.message, false); }
+    });
+
+    // ── Services Handlers ──
+    document.getElementById('new-service-btn').addEventListener('click', () => {
+        document.getElementById('service-form').reset();
+        document.getElementById('sv-id').value = 'srv-' + Date.now();
+        document.getElementById('sv-sort').value = state.services.length + 1;
+        document.getElementById('service-editor-title').textContent = 'Tambah Layanan';
+        toggleBox('service-editor', true);
+    });
+    window.editService = (id) => {
+        const s = state.services.find(x => String(x.id) === String(id));
+        if (!s) return;
+        document.getElementById('service-editor-title').textContent = 'Edit Layanan: ' + s.title_id;
+        document.getElementById('sv-id').value = s.id;
+        document.getElementById('sv-sort').value = s.sort_order || 1;
+        document.getElementById('sv-popular').value = String(s.is_popular) === 'true' ? 'true' : 'false';
+        document.getElementById('sv-color').value = s.accent_color || 'cyan';
+        document.getElementById('sv-badge-id').value = s.badge_id || '';
+        document.getElementById('sv-badge-en').value = s.badge_en || '';
+        document.getElementById('sv-icon').value = s.icon || 'fas fa-sparkles';
+        document.getElementById('sv-title-id').value = s.title_id || '';
+        document.getElementById('sv-title-en').value = s.title_en || '';
+        document.getElementById('sv-desc-id').value = s.desc_id || '';
+        document.getElementById('sv-desc-en').value = s.desc_en || '';
+        document.getElementById('sv-b-id').value = s.bullets_id || '';
+        document.getElementById('sv-b-en').value = s.bullets_en || '';
+        document.getElementById('sv-tags').value = s.tags || '';
+        document.getElementById('sv-topic').value = s.topic_value || '';
+        document.getElementById('sv-cta-id').value = s.cta_id || 'Pilih Layanan Ini';
+        document.getElementById('sv-cta-en').value = s.cta_en || 'Select This Service';
+        toggleBox('service-editor', true);
+    };
+    document.getElementById('service-form').addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        try {
+            await apiCall({
+                action: 'save_service',
+                service: {
+                    id: document.getElementById('sv-id').value,
+                    sort_order: document.getElementById('sv-sort').value,
+                    badge_id: document.getElementById('sv-badge-id').value,
+                    badge_en: document.getElementById('sv-badge-en').value,
+                    is_popular: document.getElementById('sv-popular').value,
+                    icon: document.getElementById('sv-icon').value,
+                    accent_color: document.getElementById('sv-color').value,
+                    title_id: document.getElementById('sv-title-id').value,
+                    title_en: document.getElementById('sv-title-en').value,
+                    desc_id: document.getElementById('sv-desc-id').value,
+                    desc_en: document.getElementById('sv-desc-en').value,
+                    bullets_id: document.getElementById('sv-b-id').value,
+                    bullets_en: document.getElementById('sv-b-en').value,
+                    tags: document.getElementById('sv-tags').value,
+                    topic_value: document.getElementById('sv-topic').value,
+                    cta_id: document.getElementById('sv-cta-id').value,
+                    cta_en: document.getElementById('sv-cta-en').value
+                }
+            });
+            toggleBox('service-editor', false);
+            await loadDashboard();
+            showToast('Layanan tersimpan!');
+        } catch (err) { showToast(err.message, false); }
+    });
+
+    // ── Hero & About Settings Handler ──
+    document.getElementById('heroabout-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         try {
             await apiCall({
                 action: 'save_settings',
                 settings: {
-                    hero_badge: { id: document.getElementById('s-badge-id').value, en: document.getElementById('s-badge-en').value },
+                    hero_badge: { id: document.getElementById('ha-badge-id').value, en: document.getElementById('ha-badge-en').value },
+                    hero_location: { id: document.getElementById('ha-location').value, en: document.getElementById('ha-location').value },
+                    hero_name_1: { id: document.getElementById('ha-name1').value, en: document.getElementById('ha-name1').value },
+                    hero_name_2: { id: document.getElementById('ha-name2').value, en: document.getElementById('ha-name2').value },
+                    hero_name_3: { id: document.getElementById('ha-name3').value, en: document.getElementById('ha-name3').value },
+                    hero_avatar: { id: document.getElementById('ha-avatar').value, en: document.getElementById('ha-avatar').value },
+                    hero_hello: { id: document.getElementById('ha-hello-id').value, en: document.getElementById('ha-hello-en').value },
+                    hero_role_tag: { id: document.getElementById('ha-role-id').value, en: document.getElementById('ha-role-en').value },
+                    hero_typewriter: { id: document.getElementById('ha-tw-id').value, en: document.getElementById('ha-tw-en').value },
+                    hero_chip_1: { id: document.getElementById('ha-c1-id').value, en: document.getElementById('ha-c1-en').value },
+                    hero_chip_2: { id: document.getElementById('ha-c2-id').value, en: document.getElementById('ha-c2-en').value },
+                    hero_chip_3: { id: document.getElementById('ha-c3-id').value, en: document.getElementById('ha-c3-en').value },
+                    term_philosophy: { id: document.getElementById('ha-term-phil').value, en: document.getElementById('ha-term-phil').value },
+                    term_status: { id: document.getElementById('ha-term-stat').value, en: document.getElementById('ha-term-stat').value },
+                    marquee_items: { id: document.getElementById('ha-marquee').value, en: document.getElementById('ha-marquee').value },
+                    about_p1: { id: document.getElementById('ha-about-p1-id').value, en: document.getElementById('ha-about-p1-en').value },
+                    about_p2: { id: document.getElementById('ha-about-p2-id').value, en: document.getElementById('ha-about-p2-en').value },
+                    pillar1_t: { id: document.getElementById('ha-p1t-id').value, en: document.getElementById('ha-p1t-en').value },
+                    pillar1_d: { id: document.getElementById('ha-p1d-id').value, en: document.getElementById('ha-p1d-en').value },
+                    pillar2_t: { id: document.getElementById('ha-p2t-id').value, en: document.getElementById('ha-p2t-en').value },
+                    pillar2_d: { id: document.getElementById('ha-p2d-id').value, en: document.getElementById('ha-p2d-en').value },
+                    pillar3_t: { id: document.getElementById('ha-p3t-id').value, en: document.getElementById('ha-p3t-en').value },
+                    pillar3_d: { id: document.getElementById('ha-p3d-id').value, en: document.getElementById('ha-p3d-en').value },
+                    about_tech_list: { id: document.getElementById('ha-about-tech').value, en: document.getElementById('ha-about-tech').value },
+                    devpass_header: { id: document.getElementById('ha-dp-head').value, en: document.getElementById('ha-dp-head').value },
+                    devpass_status: { id: document.getElementById('ha-dp-stat').value, en: document.getElementById('ha-dp-stat').value },
+                    devpass_name: { id: document.getElementById('ha-dp-name').value, en: document.getElementById('ha-dp-name').value },
+                    devpass_handle: { id: document.getElementById('ha-dp-handle').value, en: document.getElementById('ha-dp-handle').value },
+                    devpass_location: { id: document.getElementById('ha-dp-loc').value, en: document.getElementById('ha-dp-loc').value },
+                    devpass_role: { id: document.getElementById('ha-dp-role').value, en: document.getElementById('ha-dp-role').value },
                     stat_projects: { id: document.getElementById('s-projects').value, en: document.getElementById('s-projects').value },
                     stat_years: { id: document.getElementById('s-years').value, en: document.getElementById('s-years').value },
                     stat_languages: { id: document.getElementById('s-languages').value, en: document.getElementById('s-languages').value }
                 }
             });
             await loadDashboard();
-            showToast('Pengaturan profil diperbarui!');
-        } catch (err) {
-            showToast(err.message, false);
-        }
+            showToast('Hero & Tentang berhasil diperbarui!');
+        } catch (err) { showToast(err.message, false); }
+    });
+
+    // ── Contact, Socials, Footer & SEO Handler ──
+    document.getElementById('contactseo-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        try {
+            await apiCall({
+                action: 'save_settings',
+                settings: {
+                    social_email: { id: document.getElementById('cs-email').value, en: document.getElementById('cs-email').value },
+                    social_telegram: { id: document.getElementById('cs-tg').value, en: document.getElementById('cs-tg').value },
+                    social_instagram: { id: document.getElementById('cs-ig').value, en: document.getElementById('cs-ig').value },
+                    social_github: { id: document.getElementById('cs-gh').value, en: document.getElementById('cs-gh').value },
+                    contact_sub: { id: document.getElementById('cs-sub-id').value, en: document.getElementById('cs-sub-en').value },
+                    contact_status: { id: document.getElementById('cs-status').value, en: document.getElementById('cs-status').value },
+                    contact_topics: { id: document.getElementById('cs-topics').value, en: document.getElementById('cs-topics').value },
+                    brand_logo: { id: document.getElementById('cs-logo').value, en: document.getElementById('cs-logo').value },
+                    services_sub: { id: document.getElementById('cs-srv-sub-id').value, en: document.getElementById('cs-srv-sub-en').value },
+                    footer_ticker: { id: document.getElementById('cs-ticker').value, en: document.getElementById('cs-ticker').value },
+                    footer_made: { id: document.getElementById('cs-made-id').value, en: document.getElementById('cs-made-en').value },
+                    footer_rights: { id: document.getElementById('cs-copy-id').value, en: document.getElementById('cs-copy-en').value },
+                    seo_title: { id: document.getElementById('cs-seo-title').value, en: document.getElementById('cs-seo-title').value },
+                    seo_desc: { id: document.getElementById('cs-seo-desc').value, en: document.getElementById('cs-seo-desc').value }
+                }
+            });
+            await loadDashboard();
+            showToast('Kontak, Sosmed & Footer berhasil diperbarui!');
+        } catch (err) { showToast(err.message, false); }
+    });
+
+    // ── Seed All Defaults ──
+    document.getElementById('seed-all-btn').addEventListener('click', async () => {
+        if (!confirm('Import semua konten default portofolio (Projects, Experiences, Skills, Services, Settings) ke Google Sheets?')) return;
+        try {
+            await apiCall({
+                action: 'seed_all_defaults',
+                projects: DEFAULTS.projects,
+                experiences: DEFAULTS.experiences,
+                skills: DEFAULTS.skills,
+                services: DEFAULTS.services,
+                settings: DEFAULTS.settings
+            });
+            await loadDashboard();
+            showToast('Semua konten default berhasil di-import ke Spreadsheet!');
+        } catch (err) { showToast(err.message, false); }
     });
 
     window.setMsgStatus = async (id, status) => {
@@ -661,9 +1649,7 @@
             await apiCall({ action: 'update_message_status', id, status });
             await loadDashboard();
             showToast(status === 'DELETE' ? 'Pesan dihapus.' : 'Status pesan diperbarui.');
-        } catch (err) {
-            showToast(err.message, false);
-        }
+        } catch (err) { showToast(err.message, false); }
     };
 
     document.getElementById('refresh-btn').addEventListener('click', () => loadDashboard().then(() => showToast('Data tersinkronisasi!')));
