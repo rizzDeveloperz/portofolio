@@ -3060,5 +3060,208 @@
     }
     initMotion();
     </script>
+
+    <!-- ══════════════════════════════════════════════════════════════════════════════
+         GOOGLE SHEETS CMS LIVE SYNC (AUTO-CONFIGURED)
+    ═══════════════════════════════════════════════════════════════════════════════ -->
+    <script>
+    (function syncPortfolioWithGoogleSheets() {
+        const RFN_SHEETS_API = "https://script.google.com/macros/s/AKfycbxYNSZs_k7fD0RSsoMFP65zBCR6Z4Ixm29TAYDoGTvIGAFfnUhZmQKUB_a_DoZUCEn-/exec";
+        if (!RFN_SHEETS_API || RFN_SHEETS_API.includes("TEMPEL_WEB_APP")) return;
+
+        const accentThemes = {
+            emerald: { bg: "from-[#0e2920] via-[#13382b] to-[#0b1f18]", text: "text-emerald-100", border: "border-emerald-400/30", pill: "text-emerald-700 border-emerald-500/30 bg-emerald-500/10", iconBg: "bg-emerald-500/15 text-emerald-700" },
+            sky:     { bg: "from-[#0f1f33] via-[#152c47] to-[#0b1726]", text: "text-sky-100",     border: "border-sky-400/30",     pill: "text-sky-700 border-sky-500/30 bg-sky-500/10",             iconBg: "bg-sky-500/15 text-sky-700" },
+            amber:   { bg: "from-[#2b2116] via-[#3a2c1d] to-[#1e1710]", text: "text-amber-100",   border: "border-amber-400/30",   pill: "text-amber-800 border-amber-500/30 bg-amber-500/10",       iconBg: "bg-amber-500/15 text-amber-700" },
+            purple:  { bg: "from-[#1f1633] via-[#2b1f47] to-[#150f24]", text: "text-purple-100",  border: "border-purple-400/30",  pill: "text-purple-700 border-purple-500/30 bg-purple-500/10",    iconBg: "bg-purple-500/15 text-purple-700" },
+            cyan:    { bg: "from-[#10282b] via-[#16383d] to-[#0b1c1f]", text: "text-cyan-100",    border: "border-cyan-400/30",    pill: "text-cyan-700 border-cyan-500/30 bg-cyan-500/10",          iconBg: "bg-cyan-500/15 text-cyan-700" }
+        };
+
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        let cachedSheetsProjects = null;
+
+        // 1. Rekam pesan kontak ke Google Sheets saat tombol Telegram / Email diklik
+        function logContactMessage(channel) {
+            const name = document.getElementById('contact-name')?.value.trim();
+            const message = document.getElementById('contact-msg')?.value.trim();
+            if (!name || !message) return;
+            fetch(RFN_SHEETS_API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                body: JSON.stringify({ action: 'add_message', name, message, channel })
+            }).catch(() => {});
+        }
+        document.getElementById('send-msg-btn')?.addEventListener('click', () => logContactMessage('Telegram'));
+        document.getElementById('send-email-btn')?.addEventListener('click', () => logContactMessage('Email'));
+
+        function bindDynamicCardEffects(root) {
+            if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+                root.querySelectorAll('.tilt').forEach(card => {
+                    card.addEventListener('mousemove', e => {
+                        const r = card.getBoundingClientRect();
+                        const x = e.clientX - r.left, y = e.clientY - r.top;
+                        const rotY = ((x / r.width) - 0.5) * 8;
+                        const rotX = -((y / r.height) - 0.5) * 5.5;
+                        card.style.transform = `perspective(950px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.012,1.012,1.012)`;
+                        card.style.setProperty('--mx', x + 'px');
+                        card.style.setProperty('--my', y + 'px');
+                    });
+                    card.addEventListener('mouseleave', () => {
+                        card.style.transform = 'perspective(950px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+                    });
+                });
+            }
+        }
+
+        function renderSheetsProjects(projects) {
+            if (!Array.isArray(projects) || projects.length === 0) return;
+            const curLang = (typeof lang !== 'undefined') ? lang : 'id';
+            const featured = projects.filter(p => p.type === 'featured');
+            const others = projects.filter(p => p.type !== 'featured');
+
+            if (typeof projectCases !== 'undefined') {
+                Object.keys(projectCases).forEach(k => delete projectCases[k]);
+                projects.forEach(p => {
+                    projectCases[p.id] = {
+                        badge: p.badge,
+                        year: p.year,
+                        title: curLang === 'en' ? (p.title_en || p.title_id) : p.title_id,
+                        desc: { id: p.desc_id, en: p.desc_en },
+                        highlights: {
+                            id: String(p.highlights_id || '').split('|').map(x => x.trim()).filter(Boolean),
+                            en: String(p.highlights_en || '').split('|').map(x => x.trim()).filter(Boolean)
+                        },
+                        tags: String(p.tags || '').split(',').map(x => x.trim()).filter(Boolean),
+                        link: p.link,
+                        linkLabel: { id: 'Lihat Proyek', en: 'View Project' }
+                    };
+                });
+            }
+
+            const featContainer = document.querySelector('#portfolio > .container > .grid');
+            if (featContainer) {
+                featContainer.innerHTML = featured.map(p => {
+                    const th = accentThemes[p.accent_color] || accentThemes.emerald;
+                    const tagsHtml = String(p.tags || '').split(',').filter(Boolean)
+                        .map(t => `<span class="pill ${th.pill}">${esc(t.trim())}</span>`).join('');
+                    const mockLines = String(p.mockup_lines || '').split('|').map(x => x.trim()).filter(Boolean);
+                    const mockHtml = mockLines.length
+                        ? `<div class="font-bold mb-1">${esc(mockLines[0])}</div>` + mockLines.slice(1).map(l => `<div>${esc(l)}</div>`).join('')
+                        : `<div class="font-bold">${esc(p.title_id)}</div>`;
+                    const titleText = curLang === 'en' ? (p.title_en || p.title_id) : p.title_id;
+                    const descText = curLang === 'en' ? (p.desc_en || p.desc_id) : p.desc_id;
+                    const btnText = curLang === 'en' ? 'Details →' : 'Detail →';
+
+                    return `
+                    <div class="glass-panel lux-sheen rounded-3xl overflow-hidden tilt port-featured relative group md:col-span-2 lg:col-span-3" data-category="${esc(p.category)}" data-project-id="${esc(p.id)}" data-cursor="CASE">
+                        <div class="spotlight"></div>
+                        <div class="grid md:grid-cols-12 gap-0">
+                            <div class="md:col-span-5 p-6 bg-gradient-to-br ${th.bg} ${th.text} flex flex-col justify-between border-b md:border-b-0 md:border-r border-amber-900/10">
+                                <div class="flex items-center justify-between mb-3">
+                                    <span class="text-[11px] font-mono bg-white/10 px-2.5 py-0.5 rounded-md border ${th.border}">${esc(p.badge)}</span>
+                                    <i class="${esc(p.icon)} text-xl"></i>
+                                </div>
+                                <div class="port-mockup-screen bg-black/35 border ${th.border} rounded-xl p-3.5 font-mono text-[11px] leading-relaxed shadow-inner">
+                                    ${mockHtml}
+                                </div>
+                            </div>
+                            <div class="p-6 md:p-8 md:col-span-7 flex flex-col justify-center">
+                                <div class="flex flex-wrap gap-1.5 mb-3">${tagsHtml}</div>
+                                <div class="flex justify-between items-start mb-3">
+                                    <h3 class="text-lg sm:text-xl font-bold text-[#241f1a]">${esc(titleText)}</h3>
+                                    <div class="flex items-center gap-3 ml-3 shrink-0">
+                                        <button type="button" class="open-case-btn text-xs font-mono text-cyan-700 hover:underline font-bold" data-project-id="${esc(p.id)}">${btnText}</button>
+                                        <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" class="text-[#7c6f5e] hover:text-cyan-700"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                                    </div>
+                                </div>
+                                <p class="text-[#5c5144] text-sm leading-relaxed">${esc(descText)}</p>
+                            </div>
+                        </div>
+                    </div>`;
+                }).join('');
+                bindDynamicCardEffects(featContainer);
+            }
+
+            const otherContainer = document.querySelector('#portfolio .port-other-grid');
+            if (otherContainer) {
+                otherContainer.innerHTML = others.map(p => {
+                    const th = accentThemes[p.accent_color] || accentThemes.cyan;
+                    const tagsHtml = String(p.tags || '').split(',').filter(Boolean)
+                        .map(t => `<span class="pill ${th.pill} text-[10px]">${esc(t.trim())}</span>`).join('');
+                    const titleText = curLang === 'en' ? (p.title_en || p.title_id) : p.title_id;
+                    const descText = curLang === 'en' ? (p.desc_en || p.desc_id) : p.desc_id;
+                    return `
+                    <div class="glass-panel lux-sheen rounded-2xl p-6 group tilt port-other relative overflow-hidden cursor-pointer" data-category="${esc(p.category)}" data-project-id="${esc(p.id)}">
+                        <div class="spotlight"></div>
+                        <div class="flex justify-between items-start mb-4">
+                            <div class="w-10 h-10 rounded-lg ${th.iconBg} flex items-center justify-center"><i class="${esc(p.icon)}"></i></div>
+                            <div class="flex gap-3 text-[#7c6f5e]">
+                                <span class="text-xs font-mono bg-amber-500/15 text-amber-800 border border-amber-500/30 px-2 py-0.5 rounded-full">${esc(p.badge)}</span>
+                                <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-700"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                            </div>
+                        </div>
+                        <h3 class="font-bold mb-2 text-[#241f1a]">${esc(titleText)}</h3>
+                        <p class="text-[#5c5144] text-xs leading-relaxed mb-4">${esc(descText)}</p>
+                        <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+                    </div>`;
+                }).join('');
+                bindDynamicCardEffects(otherContainer);
+            }
+
+            const allCount = projects.length;
+            const botCount = projects.filter(p => p.category === 'bot').length;
+            const webCount = projects.filter(p => p.category === 'web').length;
+            const fAll = document.querySelector('#port-filters [data-filter="all"]');
+            const fBot = document.querySelector('#port-filters [data-filter="bot"]');
+            const fWeb = document.querySelector('#port-filters [data-filter="web"]');
+            if (fAll) fAll.textContent = curLang === 'en' ? `All (${allCount})` : `Semua (${allCount})`;
+            if (fBot) fBot.textContent = `Bot & AI (${botCount})`;
+            if (fWeb) fWeb.textContent = `Web & Game (${webCount})`;
+
+            document.querySelectorAll('#portfolio [data-project-id]').forEach(card => {
+                card.addEventListener('click', e => {
+                    if (e.target.closest('a')) return;
+                    if (typeof openProjectModal === 'function') openProjectModal(card.dataset.projectId);
+                });
+            });
+
+            if (window.ScrollTrigger) ScrollTrigger.refresh();
+        }
+
+        // Sinkronkan ulang kartu Google Sheets saat tombol bahasa ID/EN ditekan
+        document.getElementById('langToggle')?.addEventListener('click', () => {
+            if (cachedSheetsProjects) renderSheetsProjects(cachedSheetsProjects);
+        });
+
+        // 2. Muat data terbaru dari Google Sheets
+        fetch(RFN_SHEETS_API)
+            .then(r => r.json())
+            .then(data => {
+                if (!data.ok) return;
+
+                if (data.settings) {
+                    const s = data.settings;
+                    if (s.hero_badge && typeof i18n !== 'undefined') {
+                        i18n.id.hero_badge = `<span class="live-dot"></span>${esc(s.hero_badge.id)}`;
+                        i18n.en.hero_badge = `<span class="live-dot"></span>${esc(s.hero_badge.en)}`;
+                        if (typeof applyLang === 'function') applyLang(lang);
+                    }
+                    const counters = document.querySelectorAll('.about-stats .counter');
+                    if (counters.length >= 3) {
+                        if (s.stat_projects?.id)  { counters[0].dataset.target = s.stat_projects.id;  counters[0].textContent = s.stat_projects.id + '+'; }
+                        if (s.stat_years?.id)     { counters[1].dataset.target = s.stat_years.id;     counters[1].textContent = s.stat_years.id + '+'; }
+                        if (s.stat_languages?.id) { counters[2].dataset.target = s.stat_languages.id; counters[2].textContent = s.stat_languages.id + '+'; }
+                    }
+                }
+
+                if (Array.isArray(data.projects) && data.projects.length > 0) {
+                    cachedSheetsProjects = data.projects;
+                    renderSheetsProjects(data.projects);
+                }
+            })
+            .catch(() => { /* Tetap gunakan data bawaan HTML jika offline */ });
+    })();
+    </script>
+
 </body>
 </html>
