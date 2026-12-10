@@ -3062,25 +3062,35 @@
     </script>
 
     <!-- ══════════════════════════════════════════════════════════════════════════════
-         GOOGLE SHEETS CMS LIVE SYNC (AUTO-CONFIGURED)
+         GOOGLE SHEETS CMS FULL-PAGE LIVE SYNC (AUTO-CONFIGURED)
     ═══════════════════════════════════════════════════════════════════════════════ -->
     <script>
-    (function syncPortfolioWithGoogleSheets() {
-        const RFN_SHEETS_API = "https://script.google.com/macros/s/AKfycbxYNSZs_k7fD0RSsoMFP65zBCR6Z4Ixm29TAYDoGTvIGAFfnUhZmQKUB_a_DoZUCEn-/exec";
+    (function syncFullPortfolioWithGoogleSheets() {
+        const RFN_SHEETS_API = "https://script.google.com/macros/s/AKfycbzVkGxhc39BMtWq4-oQerrWwk-PwhUIdx80rNO6cpKw6IJxP9H8jWSeZV2y1T0VM34Q/exec";
         if (!RFN_SHEETS_API || RFN_SHEETS_API.includes("TEMPEL_WEB_APP")) return;
 
         const accentThemes = {
-            emerald: { bg: "from-[#0e2920] via-[#13382b] to-[#0b1f18]", text: "text-emerald-100", border: "border-emerald-400/30", pill: "text-emerald-700 border-emerald-500/30 bg-emerald-500/10", iconBg: "bg-emerald-500/15 text-emerald-700" },
-            sky:     { bg: "from-[#0f1f33] via-[#152c47] to-[#0b1726]", text: "text-sky-100",     border: "border-sky-400/30",     pill: "text-sky-700 border-sky-500/30 bg-sky-500/10",             iconBg: "bg-sky-500/15 text-sky-700" },
-            amber:   { bg: "from-[#2b2116] via-[#3a2c1d] to-[#1e1710]", text: "text-amber-100",   border: "border-amber-400/30",   pill: "text-amber-800 border-amber-500/30 bg-amber-500/10",       iconBg: "bg-amber-500/15 text-amber-700" },
-            purple:  { bg: "from-[#1f1633] via-[#2b1f47] to-[#150f24]", text: "text-purple-100",  border: "border-purple-400/30",  pill: "text-purple-700 border-purple-500/30 bg-purple-500/10",    iconBg: "bg-purple-500/15 text-purple-700" },
-            cyan:    { bg: "from-[#10282b] via-[#16383d] to-[#0b1c1f]", text: "text-cyan-100",    border: "border-cyan-400/30",    pill: "text-cyan-700 border-cyan-500/30 bg-cyan-500/10",          iconBg: "bg-cyan-500/15 text-cyan-700" }
+            emerald: { bg: "from-[#0e2920] via-[#13382b] to-[#0b1f18]", text: "text-emerald-100", border: "border-emerald-400/30", pill: "text-emerald-700 border-emerald-500/30 bg-emerald-500/10", iconBg: "bg-emerald-500/15 text-emerald-700", bar: "from-emerald-400 to-green-500", darkText: "text-emerald-400", darkPill: "text-emerald-300 border-emerald-400/30 bg-emerald-400/10", dot: "bg-emerald-600" },
+            sky:     { bg: "from-[#0f1f33] via-[#152c47] to-[#0b1726]", text: "text-sky-100",     border: "border-sky-400/30",     pill: "text-sky-700 border-sky-500/30 bg-sky-500/10",             iconBg: "bg-sky-500/15 text-sky-700",         bar: "from-sky-400 to-blue-500",      darkText: "text-sky-400",     darkPill: "text-sky-300 border-sky-400/30 bg-sky-400/10",         dot: "bg-sky-600" },
+            amber:   { bg: "from-[#2b2116] via-[#3a2c1d] to-[#1e1710]", text: "text-amber-100",   border: "border-amber-400/30",   pill: "text-amber-800 border-amber-500/30 bg-amber-500/10",       iconBg: "bg-amber-500/15 text-amber-700",     bar: "from-amber-300 to-amber-500",   darkText: "text-amber-400",   darkPill: "text-amber-300 border-amber-400/30 bg-amber-400/10",     dot: "bg-amber-600" },
+            purple:  { bg: "from-[#1f1633] via-[#2b1f47] to-[#150f24]", text: "text-purple-100",  border: "border-purple-400/30",  pill: "text-purple-700 border-purple-500/30 bg-purple-500/10",    iconBg: "bg-purple-500/15 text-purple-700",   bar: "from-purple-400 to-fuchsia-500",darkText: "text-purple-400",  darkPill: "text-purple-300 border-purple-400/30 bg-purple-400/10",  dot: "bg-purple-600" },
+            cyan:    { bg: "from-[#10282b] via-[#16383d] to-[#0b1c1f]", text: "text-cyan-100",    border: "border-cyan-400/30",    pill: "text-cyan-700 border-cyan-500/30 bg-cyan-500/10",          iconBg: "bg-cyan-500/15 text-cyan-700",       bar: "from-cyan-400 to-teal-500",     darkText: "text-cyan-400",    darkPill: "text-cyan-300 border-cyan-400/30 bg-cyan-400/10",      dot: "bg-cyan-600" },
+            orange:  { bg: "from-[#2e1a10] via-[#3d2315] to-[#1f110a]", text: "text-orange-100",  border: "border-orange-400/30",  pill: "text-orange-700 border-orange-500/30 bg-orange-500/10",    iconBg: "bg-orange-500/15 text-orange-700",   bar: "from-orange-400 to-red-500",    darkText: "text-orange-400",  darkPill: "text-orange-300 border-orange-400/30 bg-orange-400/10",  dot: "bg-orange-600" },
+            indigo:  { bg: "from-[#171936] via-[#20234a] to-[#0f1124]", text: "text-indigo-100",  border: "border-indigo-400/30",  pill: "text-indigo-700 border-indigo-500/30 bg-indigo-500/10",    iconBg: "bg-indigo-500/15 text-indigo-700",   bar: "from-indigo-400 to-violet-500", darkText: "text-indigo-400",  darkPill: "text-indigo-300 border-indigo-400/30 bg-indigo-400/10",  dot: "bg-indigo-600" }
         };
 
         const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-        let cachedSheetsProjects = null;
+        const getL = (entry, l) => {
+            if (!entry) return '';
+            if (typeof entry === 'string') return entry;
+            return l === 'en' ? (entry.en || entry.id || '') : (entry.id || entry.en || '');
+        };
 
-        // 1. Rekam pesan kontak ke Google Sheets saat tombol Telegram / Email diklik
+        let cachedData = null;
+        let activeContactEmail = 'rizqifadhillah31@gmail.com';
+        let activeTelegramUrl = 'https://t.me/thisriz';
+
+        // 1. Log incoming messages to Google Sheets when Telegram / Email buttons are clicked
         function logContactMessage(channel) {
             const name = document.getElementById('contact-name')?.value.trim();
             const message = document.getElementById('contact-msg')?.value.trim();
@@ -3094,25 +3104,488 @@
         document.getElementById('send-msg-btn')?.addEventListener('click', () => logContactMessage('Telegram'));
         document.getElementById('send-email-btn')?.addEventListener('click', () => logContactMessage('Email'));
 
+        // Override copy email / send telegram / send email dynamically if edited in Sheets
+        const origCopyBtn = document.getElementById('copy-email-btn');
+        if (origCopyBtn) {
+            origCopyBtn.addEventListener('click', (e) => {
+                if (activeContactEmail !== 'rizqifadhillah31@gmail.com') {
+                    e.stopImmediatePropagation();
+                    navigator.clipboard?.writeText(activeContactEmail).catch(() => {});
+                    if (typeof showToast === 'function') {
+                        const curLang = (typeof lang !== 'undefined') ? lang : 'id';
+                        showToast(curLang === 'id' ? `Email disalin: ${activeContactEmail} 📋` : `Email copied: ${activeContactEmail} 📋`, 'success');
+                    }
+                }
+            }, true);
+        }
+        const railCopy = document.getElementById('rail-copy-email');
+        if (railCopy) {
+            railCopy.addEventListener('click', (e) => {
+                if (activeContactEmail !== 'rizqifadhillah31@gmail.com') {
+                    e.stopImmediatePropagation();
+                    navigator.clipboard?.writeText(activeContactEmail).catch(() => {});
+                    if (typeof showToast === 'function') {
+                        const curLang = (typeof lang !== 'undefined') ? lang : 'id';
+                        showToast(curLang === 'id' ? `Email disalin: ${activeContactEmail} 📋` : `Email copied: ${activeContactEmail} 📋`, 'success');
+                    }
+                }
+            }, true);
+        }
+        document.getElementById('send-msg-btn')?.addEventListener('click', (e) => {
+            if (activeTelegramUrl !== 'https://t.me/thisriz') {
+                const name = document.getElementById('contact-name')?.value.trim();
+                const msg = document.getElementById('contact-msg')?.value.trim();
+                if (!name || !msg) return;
+                e.stopImmediatePropagation();
+                logContactMessage('Telegram');
+                const text = `Halo! Saya *${name}*.\n\n${msg}`;
+                window.open(`${activeTelegramUrl}?text=${encodeURIComponent(text)}`, '_blank');
+                if (typeof showToast === 'function') showToast('Membuka Telegram... 🚀', 'success');
+            }
+        }, true);
+        document.getElementById('send-email-btn')?.addEventListener('click', (e) => {
+            if (activeContactEmail !== 'rizqifadhillah31@gmail.com') {
+                const name = document.getElementById('contact-name')?.value.trim();
+                const msg = document.getElementById('contact-msg')?.value.trim();
+                if (!name || !msg) return;
+                e.stopImmediatePropagation();
+                logContactMessage('Email');
+                const subject = encodeURIComponent(`Project Inquiry — ${name}`);
+                const body = encodeURIComponent(`Halo,\n\nSaya ${name}.\n\n${msg}`);
+                window.location.href = `mailto:${activeContactEmail}?subject=${subject}&body=${body}`;
+                if (typeof showToast === 'function') showToast('Membuka aplikasi Email... ✉️', 'success');
+            }
+        }, true);
+
         function bindDynamicCardEffects(root) {
-            if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
-                root.querySelectorAll('.tilt').forEach(card => {
-                    card.addEventListener('mousemove', e => {
-                        const r = card.getBoundingClientRect();
-                        const x = e.clientX - r.left, y = e.clientY - r.top;
-                        const rotY = ((x / r.width) - 0.5) * 8;
-                        const rotX = -((y / r.height) - 0.5) * 5.5;
-                        card.style.transform = `perspective(950px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.012,1.012,1.012)`;
-                        card.style.setProperty('--mx', x + 'px');
-                        card.style.setProperty('--my', y + 'px');
-                    });
-                    card.addEventListener('mouseleave', () => {
-                        card.style.transform = 'perspective(950px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
-                    });
+            if (!root || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+            root.querySelectorAll('.tilt').forEach(card => {
+                card.addEventListener('mousemove', e => {
+                    const r = card.getBoundingClientRect();
+                    const x = e.clientX - r.left, y = e.clientY - r.top;
+                    const rotY = ((x / r.width) - 0.5) * 8;
+                    const rotX = -((y / r.height) - 0.5) * 5.5;
+                    card.style.transform = `perspective(950px) rotateX(${rotX}deg) rotateY(${rotY}deg) scale3d(1.012,1.012,1.012)`;
+                    card.style.setProperty('--mx', x + 'px');
+                    card.style.setProperty('--my', y + 'px');
                 });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(950px) rotateX(0deg) rotateY(0deg) scale3d(1,1,1)';
+                });
+            });
+        }
+
+        // 2. Apply all Settings (Hero, SEO, Marquee, About, DevPass, Socials, Contact, Footer)
+        function renderSheetsSettings(s) {
+            if (!s || typeof s !== 'object') return;
+            const curLang = (typeof lang !== 'undefined') ? lang : 'id';
+
+            // SEO Title & Meta Description
+            if (s.seo_title?.id) {
+                document.title = getL(s.seo_title, curLang);
+                document.querySelector('meta[property="og:title"]')?.setAttribute('content', getL(s.seo_title, curLang));
+                document.querySelector('meta[name="twitter:title"]')?.setAttribute('content', getL(s.seo_title, curLang));
+            }
+            if (s.seo_desc?.id) {
+                document.querySelector('meta[name="description"]')?.setAttribute('content', getL(s.seo_desc, curLang));
+                document.querySelector('meta[property="og:description"]')?.setAttribute('content', getL(s.seo_desc, curLang));
+                document.querySelector('meta[name="twitter:description"]')?.setAttribute('content', getL(s.seo_desc, curLang));
+            }
+
+            // Brand Logo
+            if (s.brand_logo?.id) {
+                document.querySelectorAll('#navbar a[href="#home"]').forEach(el => el.textContent = s.brand_logo.id);
+            }
+
+            // Sync all direct i18n keys from settings
+            if (typeof i18n !== 'undefined') {
+                const directKeys = [
+                    'nav_home', 'nav_about', 'nav_exp', 'nav_skills', 'nav_services', 'nav_portfolio', 'nav_contact',
+                    'hero_hello', 'hero_role_tag', 'hero_chip_1', 'hero_chip_2', 'hero_chip_3', 'hero_cta_contact',
+                    'about_num', 'about_title', 'about_manifesto_tag', 'about_p1', 'about_p2',
+                    'pillar1_t', 'pillar1_d', 'pillar2_t', 'pillar2_d', 'pillar3_t', 'pillar3_d',
+                    'about_p3_lead', 'about_cta_portfolio', 'about_tech_lbl', 'stat_proj', 'stat_yr', 'stat_lang',
+                    'exp_num', 'exp_title', 'skills_num', 'skills_title',
+                    'services_num', 'services_title', 'services_sub', 'service_cta',
+                    'port_num', 'port_title', 'case_btn', 'modal_similar',
+                    'contact_num', 'contact_title', 'contact_sub', 'copy_email', 'topic_label', 'send_tg', 'send_mail',
+                    'footer_made', 'footer_rights'
+                ];
+                directKeys.forEach(k => {
+                    if (s[k]?.id) i18n.id[k] = s[k].id;
+                    if (s[k]?.en) i18n.en[k] = s[k].en;
+                });
+                if (s.hero_badge?.id) {
+                    i18n.id.hero_badge = `<span class="live-dot"></span>${esc(s.hero_badge.id)}`;
+                    i18n.en.hero_badge = `<span class="live-dot"></span>${esc(s.hero_badge.en || s.hero_badge.id)}`;
+                }
+                if (s.hero_cta_work?.id) {
+                    i18n.id.hero_cta_work = `${esc(s.hero_cta_work.id)} <i class="fas fa-arrow-right"></i>`;
+                    i18n.en.hero_cta_work = `${esc(s.hero_cta_work.en || s.hero_cta_work.id)} <i class="fas fa-arrow-right"></i>`;
+                }
+                if (s.hero_typewriter?.id) {
+                    const idArr = s.hero_typewriter.id.split('|').map(x => x.trim()).filter(Boolean);
+                    const enArr = (s.hero_typewriter.en || s.hero_typewriter.id).split('|').map(x => x.trim()).filter(Boolean);
+                    if (idArr.length) i18n.id.typewriter = idArr;
+                    if (enArr.length) i18n.en.typewriter = enArr;
+                }
+                if (typeof applyLang === 'function') applyLang(curLang);
+            }
+
+            // Hero Location, Avatar & 3-Line Name
+            if (s.hero_location?.id) {
+                const locSpan = document.querySelector('#home .hero-left > div:first-child span');
+                if (locSpan) locSpan.textContent = getL(s.hero_location, curLang);
+            }
+            if (s.hero_avatar?.id) {
+                const avatarImg = document.querySelector('#home .hero-avatar-wrap img');
+                if (avatarImg) {
+                    avatarImg.style.display = '';
+                    avatarImg.src = s.hero_avatar.id;
+                }
+            }
+            if (s.hero_name_1?.id || s.hero_name_2?.id || s.hero_name_3?.id) {
+                const h1 = document.querySelector('#home h1');
+                if (h1) {
+                    const l1 = esc(s.hero_name_1?.id || 'Rizqi');
+                    const l2 = esc(s.hero_name_2?.id || 'Fadhillah');
+                    const l3 = esc(s.hero_name_3?.id || 'Nursalim');
+                    h1.innerHTML = `<span class="grad-text">${l1}</span><br><span class="italic font-normal text-[#3b3228]">${l2}</span><br>${l3}`;
+                }
+            }
+
+            // Interactive Terminal Lines & Command Responses
+            if (typeof termLines !== 'undefined' && Array.isArray(termLines)) {
+                if (s.term_whoami?.id && termLines[1]) termLines[1].v = getL(s.term_whoami, curLang);
+                if (s.term_philosophy?.id && termLines[3]) termLines[3].v = getL(s.term_philosophy, curLang);
+                if (s.term_status?.id && termLines[5]) termLines[5].v = getL(s.term_status, curLang);
+            }
+            if (typeof cmdResponses !== 'undefined') {
+                if (s.term_whoami?.id && cmdResponses.whoami) cmdResponses.whoami.out = getL(s.term_whoami, curLang);
+                if (s.cmd_stack?.id && cmdResponses.stack) cmdResponses.stack.out = getL(s.cmd_stack, curLang);
+                if (s.cmd_bots?.id && cmdResponses.bots) cmdResponses.bots.out = getL(s.cmd_bots, curLang);
+            }
+
+            // Tech Marquee Strip
+            if (s.marquee_items?.id) {
+                const marqueeInner = document.querySelector('.marquee-inner');
+                const rawItems = s.marquee_items.id.split('|').map(x => x.trim()).filter(Boolean);
+                if (marqueeInner && rawItems.length) {
+                    const onePass = rawItems.map(item => {
+                        const parts = item.split('::');
+                        const icon = parts.length > 1 ? parts[0].trim() : 'fas fa-code text-amber-500';
+                        const label = parts.length > 1 ? parts[1].trim() : parts[0].trim();
+                        return `<span class="marquee-item"><i class="${esc(icon)}"></i> ${esc(label)}</span><span class="marquee-sep">✦</span>`;
+                    }).join('');
+                    marqueeInner.innerHTML = onePass + onePass;
+                }
+            }
+
+            // About Tech List
+            if (s.about_tech_list?.id) {
+                const techGrid = document.querySelector('#about .about-bento-main > div:last-child > div');
+                const items = s.about_tech_list.id.split('|').map(x => x.trim()).filter(Boolean);
+                if (techGrid && items.length) {
+                    techGrid.innerHTML = items.map(item => {
+                        const [name, url] = item.split('::').map(x => x.trim());
+                        const inner = url
+                            ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-700 hover:underline transition-colors">${esc(name)}</a>`
+                            : esc(name);
+                        return `<span class="flex items-center gap-2 text-[#3d3429] bg-white/65 px-3 py-2 rounded-xl border border-amber-900/10"><span class="text-cyan-600 text-xs">▹</span>${inner}</span>`;
+                    }).join('');
+                }
+            }
+
+            // About Holofoil Dev Pass Card
+            const holoCard = document.querySelector('#about .holo-card');
+            if (holoCard) {
+                const passHeader = holoCard.querySelector('.border-b span.font-mono.font-bold');
+                const passBadge = holoCard.querySelector('.border-b > span.font-mono');
+                const passName = holoCard.querySelector('.font-serif.font-semibold');
+                const passHandle = holoCard.querySelector('.text-cyan-700.font-semibold');
+                const passLoc = holoCard.querySelector('.fa-location-dot')?.parentElement;
+                const serialSpans = holoCard.querySelectorAll('.bg-amber-900\\/\\[0\\.04\\] span');
+                if (passHeader && s.devpass_header?.id) passHeader.textContent = s.devpass_header.id;
+                if (passBadge && s.devpass_status?.id) passBadge.textContent = s.devpass_status.id;
+                if (passName && s.devpass_name?.id) passName.textContent = s.devpass_name.id;
+                if (passHandle && s.devpass_handle?.id) passHandle.textContent = s.devpass_handle.id;
+                if (passLoc && s.devpass_location?.id) {
+                    passLoc.innerHTML = `<i class="fas fa-location-dot text-amber-600 mr-1"></i>${esc(s.devpass_location.id)} · <span id="about-wib-clock">WIB</span>`;
+                    if (typeof updateWibClock === 'function') updateWibClock();
+                }
+                if (serialSpans.length >= 2) {
+                    if (s.devpass_role?.id) serialSpans[0].textContent = s.devpass_role.id;
+                    if (s.devpass_open?.id) serialSpans[1].textContent = s.devpass_open.id;
+                }
+            }
+
+            // About 3 KPI Counters
+            const counters = document.querySelectorAll('.about-stats .counter');
+            if (counters.length >= 3) {
+                if (s.stat_projects?.id)  { counters[0].dataset.target = s.stat_projects.id;  counters[0].textContent = s.stat_projects.id + '+'; }
+                if (s.stat_years?.id)     { counters[1].dataset.target = s.stat_years.id;     counters[1].textContent = s.stat_years.id + '+'; }
+                if (s.stat_languages?.id) { counters[2].dataset.target = s.stat_languages.id; counters[2].textContent = s.stat_languages.id + '+'; }
+            }
+
+            // Contact & Social Media Links across entire page
+            if (s.social_email?.id) {
+                activeContactEmail = s.social_email.id.trim();
+                document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+                    a.href = 'mailto:' + activeContactEmail;
+                    if (a.classList.contains('sidebar-email') || a.textContent.includes('@')) {
+                        a.textContent = a.classList.contains('t-str') ? `"${activeContactEmail}"` : activeContactEmail;
+                    }
+                });
+            }
+            if (s.social_telegram?.id) {
+                const tgUser = s.social_telegram.id.replace(/^@/, '').trim();
+                activeTelegramUrl = 'https://t.me/' + tgUser;
+                document.querySelectorAll('a[href*="t.me/"]').forEach(a => {
+                    a.href = activeTelegramUrl;
+                    if (a.classList.contains('t-str')) a.textContent = `"@${tgUser}"`;
+                });
+            }
+            if (s.social_instagram?.id) {
+                const igUser = s.social_instagram.id.replace(/^@/, '').trim();
+                const igUrl = 'https://instagram.com/' + igUser;
+                document.querySelectorAll('a[href*="instagram.com/"]').forEach(a => {
+                    a.href = igUrl;
+                    if (a.classList.contains('t-str')) a.textContent = `"@${igUser}"`;
+                });
+            }
+            if (s.social_github?.id) {
+                const ghUser = s.social_github.id.replace(/^@/, '').trim();
+                const ghUrl = 'https://github.com/' + ghUser;
+                document.querySelectorAll('a[href*="github.com/"]').forEach(a => {
+                    a.href = ghUrl;
+                    if (a.classList.contains('t-str')) a.textContent = `"@${ghUser}"`;
+                });
+                const devPassHandle = document.querySelector('#about .holo-card .text-cyan-700.font-semibold');
+                if (devPassHandle && !s.devpass_handle?.id) devPassHandle.textContent = '@' + ghUser;
+            }
+
+            // Contact Terminal Status Line & Quick Topic Chips
+            if (s.contact_status?.id) {
+                const stEl = document.querySelector('#contact .t-cursor')?.previousElementSibling;
+                if (stEl) stEl.textContent = '→ ' + getL(s.contact_status, curLang);
+            }
+            if (s.contact_topics?.id) {
+                const chipWrap = document.querySelector('#contact .topic-chip')?.parentElement;
+                const pairs = getL(s.contact_topics, curLang).split('|').map(x => x.trim()).filter(Boolean);
+                if (chipWrap && pairs.length) {
+                    chipWrap.innerHTML = pairs.map(p => {
+                        const [label, topic] = p.split('::').map(x => x.trim());
+                        return `<button type="button" class="term-chip topic-chip" data-topic="${esc(topic || label)}">${esc(label)}</button>`;
+                    }).join('');
+                    chipWrap.querySelectorAll('.topic-chip').forEach(chip => {
+                        chip.addEventListener('click', () => {
+                            const msgBox = document.getElementById('contact-msg');
+                            if (msgBox) {
+                                msgBox.value = curLang === 'id'
+                                    ? `Halo! Saya tertarik untuk membuat project ${chip.dataset.topic}.`
+                                    : `Hi! I'm interested in building a ${chip.dataset.topic} project.`;
+                                msgBox.dispatchEvent(new Event('input'));
+                                msgBox.focus();
+                            }
+                        });
+                    });
+                }
+            }
+
+            // Footer Ticker
+            if (s.footer_ticker?.id) {
+                const ft = document.querySelector('.footer-ticker');
+                const items = getL(s.footer_ticker, curLang).split('|').map(x => x.trim()).filter(Boolean);
+                if (ft && items.length) {
+                    const onePass = items.map(it => `<span class="footer-tick-item">${esc(it)}</span><span class="footer-tick-sep">✦</span>`).join('');
+                    ft.innerHTML = onePass + onePass;
+                }
             }
         }
 
+        // 3. Render Experiences (Desktop + Mobile Timelines)
+        function renderSheetsExperiences(exps) {
+            if (!Array.isArray(exps) || exps.length === 0) return;
+            const curLang = (typeof lang !== 'undefined') ? lang : 'id';
+            const desktopWrap = document.getElementById('exp-timeline-wrap');
+            const mobileWrap = document.querySelector('#experience .md\\:hidden');
+
+            if (desktopWrap) {
+                const itemsHtml = exps.map((e, idx) => {
+                    const isLeft = idx % 2 === 0;
+                    const yr = esc(curLang === 'en' ? (e.year_en || e.year_id) : e.year_id);
+                    const title = esc(curLang === 'en' ? (e.title_en || e.title_id) : e.title_id);
+                    const desc = esc(curLang === 'en' ? (e.desc_en || e.desc_id) : e.desc_id);
+                    const badge = esc(curLang === 'en' ? (e.badge_en || e.badge_id) : e.badge_id);
+                    const tagsHtml = String(e.tags || '').split(',').map(x => x.trim()).filter(Boolean)
+                        .map(t => `<span class="pill text-cyan-700 border-cyan-500/30 bg-cyan-500/10">${esc(t)}</span>`).join('');
+
+                    const cardHtml = `
+                        <div class="glass-panel p-7 rounded-3xl inline-block text-left w-full relative overflow-hidden">
+                            <span class="pointer-events-none select-none font-serif text-7xl font-bold text-amber-900/[0.06] absolute -bottom-3 right-4">${esc(e.watermark_year)}</span>
+                            <div class="flex items-center justify-between mb-1">
+                                <span class="timeline-year">${yr}</span>
+                                <span class="font-mono text-[10px] text-emerald-700 bg-emerald-500/15 px-2 py-0.5 rounded-full">${esc(e.phase_label)}</span>
+                            </div>
+                            <h3 class="font-bold text-lg mt-1 mb-2 text-[#241f1a]">${title}</h3>
+                            <p class="text-[#5c5144] text-sm leading-relaxed">${desc}</p>
+                            <div class="flex flex-wrap gap-1.5 mt-4">${tagsHtml}</div>
+                        </div>`;
+
+                    const pillHtml = `
+                        <div class="inline-flex items-center gap-2 text-xs font-mono text-[#6e6150] bg-white/80 border border-amber-900/10 px-4 py-2 rounded-full shadow-sm">
+                            <i class="${esc(e.badge_icon || 'fas fa-code')} text-cyan-600"></i><span>${badge}</span>
+                        </div>`;
+
+                    if (isLeft) {
+                        return `
+                        <div class="timeline-item grid grid-cols-2 gap-8 mb-16 items-center">
+                            <div class="text-right pr-12">${cardHtml}</div>
+                            <div class="flex items-center">
+                                <div class="timeline-dot lit absolute left-1/2 -translate-x-1/2"></div>
+                                <div class="pl-12">${pillHtml}</div>
+                            </div>
+                        </div>`;
+                    } else {
+                        return `
+                        <div class="timeline-item grid grid-cols-2 gap-8 mb-16 items-center">
+                            <div class="text-right pr-12 flex items-center justify-end">${pillHtml}</div>
+                            <div class="pl-12">
+                                <div class="timeline-dot lit absolute left-1/2 -translate-x-1/2"></div>
+                                ${cardHtml}
+                            </div>
+                        </div>`;
+                    }
+                }).join('');
+
+                desktopWrap.innerHTML = `
+                    <div class="timeline-track"></div>
+                    <div class="timeline-progress" id="timeline-laser"></div>
+                    ${itemsHtml}
+                `;
+            }
+
+            if (mobileWrap) {
+                const mobileCards = exps.map(e => {
+                    const th = accentThemes[e.dot_color] || accentThemes.cyan;
+                    const yr = esc(curLang === 'en' ? (e.year_en || e.year_id) : e.year_id);
+                    const title = esc(curLang === 'en' ? (e.title_en || e.title_id) : e.title_id);
+                    const desc = esc(curLang === 'en' ? (e.desc_en || e.desc_id) : e.desc_id);
+                    return `
+                    <div class="relative glass-panel p-5 rounded-2xl">
+                        <span class="absolute -left-[27px] top-6 w-3.5 h-3.5 rounded-full ${th.dot} border-2 border-[#fbf6ea] shadow-[0_0_12px_rgba(184,134,59,0.75)]"></span>
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="timeline-year">${yr}</span>
+                            <span class="font-mono text-[10px] text-emerald-700 bg-emerald-500/15 px-2 py-0.5 rounded-full">${esc(e.phase_label)}</span>
+                        </div>
+                        <h3 class="font-bold text-base mt-1 mb-1.5 text-[#241f1a]">${title}</h3>
+                        <p class="text-[#5c5144] text-xs sm:text-sm leading-relaxed">${desc}</p>
+                    </div>`;
+                }).join('');
+
+                mobileWrap.innerHTML = `
+                    <div class="exp-mobile-rail absolute left-[7px] top-2 bottom-2 w-[2px] rounded-full bg-gradient-to-b from-cyan-600 via-amber-500 to-orange-500/40"></div>
+                    ${mobileCards}
+                `;
+            }
+        }
+
+        // 4. Render Skills Grid
+        function renderSheetsSkills(skills) {
+            if (!Array.isArray(skills) || skills.length === 0) return;
+            const curLang = (typeof lang !== 'undefined') ? lang : 'id';
+            const grid = document.querySelector('#skills .skills-grid');
+            if (!grid) return;
+
+            grid.innerHTML = skills.map(sk => {
+                const th = accentThemes[sk.color] || accentThemes.amber;
+                const pct = Math.min(Math.max(parseInt(sk.percent, 10) || 0, 0), 100);
+                const tagsHtml = String(sk.tags || '').split(',').map(x => x.trim()).filter(Boolean)
+                    .map(t => `<span class="pill ${th.darkPill}">${esc(t)}</span>`).join('');
+                return `
+                <div class="obsidian-panel lux-sheen p-5 sm:p-6 rounded-2xl skill-card tilt relative overflow-hidden" data-skill-cat="${esc(sk.category)}">
+                    <div class="spotlight"></div>
+                    <div class="flex justify-between items-center mb-3">
+                        <div class="flex items-center gap-3">
+                            <i class="${esc(sk.icon || 'fas fa-code')} ${th.darkText} text-2xl"></i>
+                            <span class="font-bold font-mono text-[#fbf6ea]">${esc(sk.name)}</span>
+                        </div>
+                        <span class="text-amber-300 font-mono font-bold text-sm skill-pct" data-pct="${pct}">${pct}%</span>
+                    </div>
+                    <div class="w-full bg-white/10 rounded-full h-2 mb-3.5 overflow-hidden">
+                        <div class="bg-gradient-to-r ${th.bar} h-2 rounded-full skill-bar" style="width:${pct}%" data-w="${pct}%"></div>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5">${tagsHtml}</div>
+                </div>`;
+            }).join('');
+
+            const fAll = document.querySelector('#skill-filters [data-skill-filter="all"]');
+            if (fAll) fAll.textContent = curLang === 'en' ? `All (${skills.length})` : `Semua (${skills.length})`;
+            if (typeof i18n !== 'undefined') {
+                i18n.id.filter_skill_all = `Semua (${skills.length})`;
+                i18n.en.filter_skill_all = `All (${skills.length})`;
+            }
+            bindDynamicCardEffects(grid);
+        }
+
+        // 5. Render Services Deck
+        function renderSheetsServices(services) {
+            if (!Array.isArray(services) || services.length === 0) return;
+            const curLang = (typeof lang !== 'undefined') ? lang : 'id';
+            const deck = document.querySelector('#services .services-deck');
+            if (!deck) return;
+
+            deck.innerHTML = services.map(sv => {
+                const th = accentThemes[sv.accent_color] || accentThemes.cyan;
+                const isPop = String(sv.is_popular).toLowerCase() === 'true' || sv.is_popular === true;
+                const badge = esc(curLang === 'en' ? (sv.badge_en || sv.badge_id) : sv.badge_id);
+                const title = esc(curLang === 'en' ? (sv.title_en || sv.title_id) : sv.title_id);
+                const desc = esc(curLang === 'en' ? (sv.desc_en || sv.desc_id) : sv.desc_id);
+                const cta = esc(curLang === 'en' ? (sv.cta_en || sv.cta_id || 'Select This Service') : (sv.cta_id || 'Pilih Layanan Ini'));
+                const bulletsRaw = curLang === 'en' ? (sv.bullets_en || sv.bullets_id) : sv.bullets_id;
+                const bulletsHtml = String(bulletsRaw || '').split('|').map(x => x.trim()).filter(Boolean)
+                    .map(b => `<li class="flex items-center gap-2"><i class="fas fa-check text-emerald-600"></i> <span>${esc(b)}</span></li>`).join('');
+                const tagsHtml = String(sv.tags || '').split(',').map(x => x.trim()).filter(Boolean)
+                    .map(t => `<span class="pill ${th.pill}">${esc(t)}</span>`).join('');
+
+                const cardExtra = isPop ? 'border-cyan-500/45 shadow-lg shadow-amber-900/5' : '';
+                const badgeCls = isPop
+                    ? 'font-mono text-[10.5px] text-cyan-800 bg-cyan-500/15 border border-cyan-500/30 px-2.5 py-1 rounded-full font-bold'
+                    : 'font-mono text-[10.5px] text-[#7c6f5e] bg-amber-900/5 px-2.5 py-1 rounded-full';
+                const btnHtml = isPop
+                    ? `<button type="button" data-select-service="${esc(sv.topic_value || sv.title_id)}" class="shine-btn w-full py-2.5 px-4 rounded-xl text-white font-mono text-xs font-bold transition-all flex items-center justify-center gap-2 btn-ripple shadow-md shadow-cyan-600/20" style="background:linear-gradient(135deg,#c2903a,#c2611c)"><span>${cta}</span> <i class="fas fa-arrow-right"></i></button>`
+                    : `<button type="button" data-select-service="${esc(sv.topic_value || sv.title_id)}" class="w-full py-2.5 px-4 rounded-xl border border-cyan-600/30 bg-cyan-500/10 hover:bg-cyan-600 hover:text-white text-cyan-800 font-mono text-xs font-bold transition-all flex items-center justify-center gap-2 btn-ripple"><span>${cta}</span> <i class="fas fa-arrow-right"></i></button>`;
+
+                return `
+                <article class="glass-panel lux-sheen rounded-3xl p-6 sm:p-7 service-card tilt relative overflow-hidden group flex flex-col justify-between ${cardExtra}">
+                    <div class="spotlight"></div>
+                    <div>
+                        <div class="flex items-center justify-between mb-6">
+                            <div class="w-12 h-12 rounded-2xl ${th.iconBg} flex items-center justify-center transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6"><i class="${esc(sv.icon || 'fas fa-sparkles')} text-xl"></i></div>
+                            <span class="${badgeCls}">${badge}</span>
+                        </div>
+                        <h3 class="font-bold text-lg mb-2 text-[#241f1a]">${title}</h3>
+                        <p class="text-[#5c5144] text-sm leading-relaxed mb-5">${desc}</p>
+                        <ul class="space-y-2 text-xs font-mono text-[#4a4032] mb-5">${bulletsHtml}</ul>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap gap-1.5 mb-5">${tagsHtml}</div>
+                        ${btnHtml}
+                    </div>
+                </article>`;
+            }).join('');
+
+            deck.querySelectorAll('[data-select-service]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    if (typeof selectTopicAndScroll === 'function') {
+                        selectTopicAndScroll(btn.dataset.selectService);
+                    }
+                });
+            });
+            bindDynamicCardEffects(deck);
+        }
+
+        // 6. Render Portfolio Projects
         function renderSheetsProjects(projects) {
             if (!Array.isArray(projects) || projects.length === 0) return;
             const curLang = (typeof lang !== 'undefined') ? lang : 'id';
@@ -3217,6 +3690,14 @@
             if (fAll) fAll.textContent = curLang === 'en' ? `All (${allCount})` : `Semua (${allCount})`;
             if (fBot) fBot.textContent = `Bot & AI (${botCount})`;
             if (fWeb) fWeb.textContent = `Web & Game (${webCount})`;
+            if (typeof i18n !== 'undefined') {
+                i18n.id.filter_all = `Semua (${allCount})`;
+                i18n.en.filter_all = `All (${allCount})`;
+                i18n.id.filter_bot = `Bot & AI (${botCount})`;
+                i18n.en.filter_bot = `Bot & AI (${botCount})`;
+                i18n.id.filter_web = `Web & Game (${webCount})`;
+                i18n.en.filter_web = `Web & Game (${webCount})`;
+            }
 
             document.querySelectorAll('#portfolio [data-project-id]').forEach(card => {
                 card.addEventListener('click', e => {
@@ -3224,42 +3705,32 @@
                     if (typeof openProjectModal === 'function') openProjectModal(card.dataset.projectId);
                 });
             });
+        }
 
+        function renderAllFromSheets(data) {
+            if (!data) return;
+            if (data.settings) renderSheetsSettings(data.settings);
+            if (Array.isArray(data.experiences) && data.experiences.length) renderSheetsExperiences(data.experiences);
+            if (Array.isArray(data.skills) && data.skills.length) renderSheetsSkills(data.skills);
+            if (Array.isArray(data.services) && data.services.length) renderSheetsServices(data.services);
+            if (Array.isArray(data.projects) && data.projects.length) renderSheetsProjects(data.projects);
             if (window.ScrollTrigger) ScrollTrigger.refresh();
         }
 
-        // Sinkronkan ulang kartu Google Sheets saat tombol bahasa ID/EN ditekan
+        // Re-sync dynamic sections on ID/EN toggle
         document.getElementById('langToggle')?.addEventListener('click', () => {
-            if (cachedSheetsProjects) renderSheetsProjects(cachedSheetsProjects);
+            if (cachedData) renderAllFromSheets(cachedData);
         });
 
-        // 2. Muat data terbaru dari Google Sheets
+        // Fetch latest content from Google Sheets Web App
         fetch(RFN_SHEETS_API)
             .then(r => r.json())
             .then(data => {
-                if (!data.ok) return;
-
-                if (data.settings) {
-                    const s = data.settings;
-                    if (s.hero_badge && typeof i18n !== 'undefined') {
-                        i18n.id.hero_badge = `<span class="live-dot"></span>${esc(s.hero_badge.id)}`;
-                        i18n.en.hero_badge = `<span class="live-dot"></span>${esc(s.hero_badge.en)}`;
-                        if (typeof applyLang === 'function') applyLang(lang);
-                    }
-                    const counters = document.querySelectorAll('.about-stats .counter');
-                    if (counters.length >= 3) {
-                        if (s.stat_projects?.id)  { counters[0].dataset.target = s.stat_projects.id;  counters[0].textContent = s.stat_projects.id + '+'; }
-                        if (s.stat_years?.id)     { counters[1].dataset.target = s.stat_years.id;     counters[1].textContent = s.stat_years.id + '+'; }
-                        if (s.stat_languages?.id) { counters[2].dataset.target = s.stat_languages.id; counters[2].textContent = s.stat_languages.id + '+'; }
-                    }
-                }
-
-                if (Array.isArray(data.projects) && data.projects.length > 0) {
-                    cachedSheetsProjects = data.projects;
-                    renderSheetsProjects(data.projects);
-                }
+                if (!data || !data.ok) return;
+                cachedData = data;
+                renderAllFromSheets(data);
             })
-            .catch(() => { /* Tetap gunakan data bawaan HTML jika offline */ });
+            .catch(() => { /* Fallback to built-in HTML content when offline */ });
     })();
     </script>
 
