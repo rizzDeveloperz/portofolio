@@ -57,17 +57,20 @@
                 <span class="font-mono text-[10px] px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-900 border border-amber-500/30 font-bold">ADMIN CONSOLE</span>
             </div>
             <h1 class="font-serif text-2xl font-bold mb-1">Portal Admin</h1>
-            <p class="text-xs text-[#6e6150] mb-6">Kelola portofolio, status ketersediaan, dan pesan masuk langsung dari Google Spreadsheet.</p>
+            <p class="text-xs text-[#6e6150] mb-6">Terhubung ke Google Spreadsheet API Anda. Masukkan password admin untuk masuk.</p>
 
             <form id="login-form" class="space-y-4">
                 <div>
-                    <label class="block font-mono text-[11px] font-bold text-[#5c5144] mb-1.5">GOOGLE APPS SCRIPT WEB APP URL</label>
-                    <input id="api-url-input" type="url" required placeholder="https://script.google.com/macros/s/.../exec"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-amber-900/20 font-mono text-xs focus:outline-none focus:border-amber-600">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block font-mono text-[11px] font-bold text-[#5c5144]">GOOGLE APPS SCRIPT WEB APP URL</label>
+                        <span class="font-mono text-[10px] text-emerald-700 bg-emerald-500/15 px-2 py-0.5 rounded-full font-bold">✓ TERHUBUNG</span>
+                    </div>
+                    <input id="api-url-input" type="url" required value="https://script.google.com/macros/s/AKfycbxYNSZs_k7fD0RSsoMFP65zBCR6Z4Ixm29TAYDoGTvIGAFfnUhZmQKUB_a_DoZUCEn-/exec"
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/60 border border-amber-900/20 font-mono text-[11px] text-[#5c5144] focus:outline-none focus:border-amber-600">
                 </div>
                 <div>
                     <label class="block font-mono text-[11px] font-bold text-[#5c5144] mb-1.5">PASSWORD ADMIN</label>
-                    <input id="admin-pass-input" type="password" required placeholder="••••••••••••"
+                    <input id="admin-pass-input" type="password" required autofocus placeholder="Masukkan password admin..."
                         class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-amber-900/20 font-mono text-xs focus:outline-none focus:border-amber-600">
                 </div>
                 <button type="submit" id="login-submit-btn" class="gold-btn w-full py-3 rounded-xl font-mono text-xs font-bold tracking-wider shadow-lg transition-all flex items-center justify-center gap-2">
@@ -293,7 +296,7 @@
     </div>
 
     <script>
-    const DEFAULT_API_URL = ''; // Opsional: isi dengan Web App URL Anda setelah deploy agar tidak perlu mengetik ulang
+    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxYNSZs_k7fD0RSsoMFP65zBCR6Z4Ixm29TAYDoGTvIGAFfnUhZmQKUB_a_DoZUCEn-/exec';
     const STORAGE_URL_KEY = 'rfn_sheets_api_url';
     const SESSION_PASS_KEY = 'rfn_admin_pass';
 
@@ -415,7 +418,6 @@
         return data;
     }
 
-    // Init login fields
     document.getElementById('api-url-input').value = apiUrl;
     if (apiUrl && adminPass) loadDashboard();
 
@@ -457,7 +459,6 @@
     }
 
     function renderAll() {
-        // KPIs
         document.getElementById('kpi-projects').textContent = state.projects.length;
         document.getElementById('kpi-featured').textContent = state.projects.filter(p => p.type === 'featured').length;
         const unreadCount = state.messages.filter(m => m.status === 'Unread').length;
@@ -465,7 +466,6 @@
         document.getElementById('badge-unread').textContent = unreadCount;
         document.getElementById('kpi-status').textContent = state.settings.hero_badge?.id || 'Aktif';
 
-        // Projects List
         const pList = document.getElementById('projects-list');
         if (!state.projects.length) {
             pList.innerHTML = `<div class="md:col-span-2 glass-card rounded-2xl p-8 text-center font-mono text-xs text-[#6e6150]">
@@ -495,14 +495,12 @@
             `).join('');
         }
 
-        // Settings Form
         document.getElementById('s-badge-id').value = state.settings.hero_badge?.id || 'Tersedia untuk proyek baru';
         document.getElementById('s-badge-en').value = state.settings.hero_badge?.en || 'Available for new projects';
         document.getElementById('s-projects').value = state.settings.stat_projects?.id || '7';
         document.getElementById('s-years').value = state.settings.stat_years?.id || '4';
         document.getElementById('s-languages').value = state.settings.stat_languages?.id || '5';
 
-        // Messages List
         const mList = document.getElementById('messages-list');
         if (!state.messages.length) {
             mList.innerHTML = `<div class="glass-card rounded-2xl p-8 text-center font-mono text-xs text-[#6e6150]">Belum ada pesan masuk.</div>`;
@@ -526,7 +524,6 @@
         }
     }
 
-    // Tabs switching
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             document.querySelectorAll('.tab-btn').forEach(b => {
@@ -541,7 +538,6 @@
         });
     });
 
-    // Editor controls
     const editor = document.getElementById('project-editor');
     document.getElementById('new-project-btn').addEventListener('click', () => {
         document.getElementById('project-form').reset();
