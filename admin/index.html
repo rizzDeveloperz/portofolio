@@ -826,6 +826,7 @@
     let apiUrl = localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_API_URL;
     let adminPass = sessionStorage.getItem(SESSION_PASS_KEY) || '';
     let state = { projects: [], experiences: [], skills: [], services: [], settings: {}, messages: [] };
+    let dashboardLoadSequence = 0;
 
     const DEFAULTS = {
         projects: [
@@ -1072,7 +1073,7 @@
     }
 
     document.getElementById('api-url-input').value = apiUrl;
-    if (apiUrl && adminPass) loadDashboard();
+    if (apiUrl && adminPass) loadDashboard().catch(err => showToast(err.message, false));
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1096,25 +1097,29 @@
     });
 
     async function loadDashboard() {
+        const requestSequence = ++dashboardLoadSequence;
+        let data;
         try {
-            const data = await apiCall({ action: 'get_admin_data' });
-            state.projects = data.projects || [];
-            state.experiences = data.experiences || [];
-            state.skills = data.skills || [];
-            state.services = data.services || [];
-            state.settings = data.settings || {};
-            state.messages = data.messages || [];
-
-            document.getElementById('login-view').classList.add('hidden');
-            document.getElementById('dashboard-view').classList.remove('hidden');
-            renderAll();
+            data = await apiCall({ action: 'get_admin_data' });
         } catch (err) {
-            sessionStorage.removeItem(SESSION_PASS_KEY);
-            showToast(err.message, false);
+            if (requestSequence !== dashboardLoadSequence) return;
+            throw err;
         }
+        if (requestSequence !== dashboardLoadSequence) return;
+
+        state.projects = data.projects || [];
+        state.experiences = data.experiences || [];
+        state.skills = data.skills || [];
+        state.services = data.services || [];
+        state.settings = data.settings || {};
+        state.messages = data.messages || [];
+
+        document.getElementById('login-view').classList.add('hidden');
+        document.getElementById('dashboard-view').classList.remove('hidden');
+        renderAll();
     }
 
-    const sv = (k, langKey = 'id', fallback = '') => state.settings[k]?.[langKey] || DEFAULTS.settings[k]?.[langKey] || fallback;
+    const sv = (k, langKey = 'id', fallback = '') => state.settings[k]?.[langKey] ?? DEFAULTS.settings[k]?.[langKey] ?? fallback;
 
     function renderAll() {
         document.getElementById('kpi-projects').textContent = state.projects.length;
@@ -1652,7 +1657,14 @@
         } catch (err) { showToast(err.message, false); }
     };
 
-    document.getElementById('refresh-btn').addEventListener('click', () => loadDashboard().then(() => showToast('Data tersinkronisasi!')));
+    document.getElementById('refresh-btn').addEventListener('click', async () => {
+        try {
+            await loadDashboard();
+            showToast('Data tersinkronisasi!');
+        } catch (err) {
+            showToast(err.message, false);
+        }
+    });
     document.getElementById('logout-btn').addEventListener('click', () => {
         sessionStorage.removeItem(SESSION_PASS_KEY);
         location.reload();
