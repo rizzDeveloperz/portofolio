@@ -105,6 +105,9 @@
                     <button type="button" id="seed-all-btn" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-900 border border-amber-500/30 font-mono text-xs font-bold hover:bg-amber-500/25 flex items-center gap-1.5" title="Isi otomatis semua tab Spreadsheet dengan data bawaan web">
                         <i class="fas fa-database"></i> Import Semua Default
                     </button>
+                    <button type="button" id="restore-empty-settings-btn" class="px-3 py-1.5 rounded-lg bg-white border border-amber-900/15 text-[#5c5144] font-mono text-xs font-bold hover:border-amber-600 flex items-center gap-1.5" title="Isi dan simpan pengaturan kosong dari konten bawaan portofolio tanpa menimpa data yang sudah ada">
+                        <i class="fas fa-file-import"></i> Isi Teks Kosong
+                    </button>
                     <button type="button" id="refresh-btn" class="px-3 py-1.5 rounded-lg bg-white border border-amber-900/15 font-mono text-xs hover:border-amber-600 flex items-center gap-1.5">
                         <i class="fas fa-rotate"></i> Sync
                     </button>
@@ -1119,7 +1122,12 @@
         renderAll();
     }
 
-    const sv = (k, langKey = 'id', fallback = '') => state.settings[k]?.[langKey] ?? DEFAULTS.settings[k]?.[langKey] ?? fallback;
+    const sv = (k, langKey = 'id', fallback = '') => {
+        const value = state.settings[k]?.[langKey];
+        return value != null && String(value).trim() !== ''
+            ? value
+            : DEFAULTS.settings[k]?.[langKey] ?? fallback;
+    };
 
     function renderAll() {
         document.getElementById('kpi-projects').textContent = state.projects.length;
@@ -1630,6 +1638,38 @@
             await loadDashboard();
             showToast('Kontak, Sosmed & Footer berhasil diperbarui!');
         } catch (err) { showToast(err.message, false); }
+    });
+
+    document.getElementById('restore-empty-settings-btn').addEventListener('click', async (e) => {
+        const button = e.currentTarget;
+        const settingsToRestore = {};
+        Object.entries(DEFAULTS.settings).forEach(([key, defaults]) => {
+            const current = state.settings[key] || {};
+            const id = String(current.id ?? '').trim() ? current.id : (defaults.id ?? '');
+            const en = String(current.en ?? '').trim()
+                ? current.en
+                : (String(defaults.en ?? '').trim() ? defaults.en : id);
+            if (id !== current.id || en !== current.en) {
+                settingsToRestore[key] = { id, en };
+            }
+        });
+
+        const restoredCount = Object.keys(settingsToRestore).length;
+        if (!restoredCount) {
+            showToast('Tidak ada teks kosong. Data yang sudah ada tetap aman.');
+            return;
+        }
+
+        button.disabled = true;
+        try {
+            await apiCall({ action: 'save_settings', settings: settingsToRestore });
+            await loadDashboard();
+            showToast(`${restoredCount} pengaturan kosong diisi dari portofolio dan disimpan.`);
+        } catch (err) {
+            showToast(err.message, false);
+        } finally {
+            button.disabled = false;
+        }
     });
 
     // ── Seed All Defaults ──
