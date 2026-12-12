@@ -1072,6 +1072,9 @@
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Request gagal');
+        if (payload.action === 'save_settings' && data.settingsSaved !== Object.keys(payload.settings || {}).length) {
+            throw new Error('Backend Apps Script belum mendukung verifikasi simpan. Deploy ulang Code.gs terbaru.');
+        }
         return data;
     }
 
