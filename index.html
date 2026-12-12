@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -1028,7 +1027,7 @@
                     <div class="live-badge" data-i18n="hero_badge">
                         <span class="live-dot"></span>Tersedia untuk proyek baru
                     </div>
-                    <span class="text-[11px] font-mono text-[#7c6f5e] hidden sm:inline">06°12'S · JAKARTA, ID</span>
+                    <span id="hero-location" class="text-[11px] font-mono text-[#7c6f5e] hidden sm:inline">06°12'S · JAKARTA, ID</span>
                 </div>
 
                 <p class="hero-anim font-mono text-cyan-600 text-xs sm:text-sm tracking-widest mb-3" data-i18n="hero_hello">// Halo, Dunia! Saya</p>
@@ -3235,7 +3234,7 @@
 
             // Hero Location, Avatar & 3-Line Name
             if (s.hero_location?.id) {
-                const locSpan = document.querySelector('#home .hero-left > div:first-child span');
+                const locSpan = document.getElementById('hero-location');
                 if (locSpan) locSpan.textContent = getL(s.hero_location, curLang);
             }
             if (s.hero_avatar?.id) {
