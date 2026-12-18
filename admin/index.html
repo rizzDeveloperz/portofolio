@@ -70,16 +70,13 @@
 
             <form id="login-form" class="space-y-4">
                 <div>
-                    <div class="flex items-center justify-between mb-1.5">
-                        <label class="block font-mono text-[11px] font-bold text-[#5c5144]">GOOGLE APPS SCRIPT WEB APP URL</label>
-                        <span class="font-mono text-[10px] text-emerald-700 bg-emerald-500/15 px-2 py-0.5 rounded-full font-bold">✓ TERHUBUNG</span>
-                    </div>
-                    <input id="api-url-input" type="url" required value="https://script.google.com/macros/s/AKfycbxYNSZs_k7fD0RSsoMFP65zBCR6Z4Ixm29TAYDoGTvIGAFfnUhZmQKUB_a_DoZUCEn-/exec"
-                        class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/60 border border-amber-900/20 font-mono text-[11px] text-[#5c5144] focus:outline-none focus:border-amber-600">
+                    <label for="admin-user-input" class="block font-mono text-[11px] font-bold text-[#5c5144] mb-1.5">USERNAME ADMIN</label>
+                    <input id="admin-user-input" type="text" required autocomplete="username" autofocus placeholder="Masukkan username admin..."
+                        class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-amber-900/20 font-mono text-xs focus:outline-none focus:border-amber-600">
                 </div>
                 <div>
-                    <label class="block font-mono text-[11px] font-bold text-[#5c5144] mb-1.5">PASSWORD ADMIN</label>
-                    <input id="admin-pass-input" type="password" required autofocus placeholder="Masukkan password admin..."
+                    <label for="admin-pass-input" class="block font-mono text-[11px] font-bold text-[#5c5144] mb-1.5">PASSWORD ADMIN</label>
+                    <input id="admin-pass-input" type="password" required autocomplete="current-password" placeholder="Masukkan password admin..."
                         class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-amber-900/20 font-mono text-xs focus:outline-none focus:border-amber-600">
                 </div>
                 <button type="submit" id="login-submit-btn" class="gold-btn w-full py-3 rounded-xl font-mono text-xs font-bold tracking-wider shadow-lg transition-all flex items-center justify-center gap-2">
@@ -88,7 +85,7 @@
             </form>
             <div class="mt-5 pt-4 border-t border-amber-900/10 flex justify-between items-center font-mono text-[11px] text-[#7c6f5e]">
                 <a href="/" class="hover:text-amber-800">← Kembali ke Website</a>
-                <span>DB: Google Sheets</span>
+                <span class="text-emerald-700 bg-emerald-500/15 px-2 py-0.5 rounded-full font-bold">✓ TERHUBUNG · Google Sheets</span>
             </div>
         </div>
     </div>
@@ -102,8 +99,8 @@
                     <span class="text-xs font-mono text-[#6e6150] hidden sm:inline">/admin — Full Google Sheets CMS</span>
                 </div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <button type="button" id="seed-all-btn" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-900 border border-amber-500/30 font-mono text-xs font-bold hover:bg-amber-500/25 flex items-center gap-1.5" title="Isi otomatis semua tab Spreadsheet dengan data bawaan web">
-                        <i class="fas fa-database"></i> Import Semua Default
+                    <button type="button" id="seed-all-btn" class="px-3 py-1.5 rounded-lg bg-amber-500/15 text-amber-900 border border-amber-500/30 font-mono text-xs font-bold hover:bg-amber-500/25 flex items-center gap-1.5" title="Tambahkan data bawaan yang belum ada tanpa menimpa data Spreadsheet">
+                        <i class="fas fa-database"></i> Tambah Default yang Belum Ada
                     </button>
                     <button type="button" id="restore-empty-settings-btn" class="px-3 py-1.5 rounded-lg bg-white border border-amber-900/15 text-[#5c5144] font-mono text-xs font-bold hover:border-amber-600 flex items-center gap-1.5" title="Isi dan simpan pengaturan kosong dari konten bawaan portofolio tanpa menimpa data yang sudah ada">
                         <i class="fas fa-file-import"></i> Isi Teks Kosong
@@ -823,10 +820,11 @@
 
     <script>
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbxYNSZs_k7fD0RSsoMFP65zBCR6Z4Ixm29TAYDoGTvIGAFfnUhZmQKUB_a_DoZUCEn-/exec';
-    const STORAGE_URL_KEY = 'rfn_sheets_api_url';
+    const SESSION_USER_KEY = 'rfn_admin_user';
     const SESSION_PASS_KEY = 'rfn_admin_pass';
 
-    let apiUrl = localStorage.getItem(STORAGE_URL_KEY) || DEFAULT_API_URL;
+    const apiUrl = DEFAULT_API_URL;
+    let adminUser = sessionStorage.getItem(SESSION_USER_KEY) || '';
     let adminPass = sessionStorage.getItem(SESSION_PASS_KEY) || '';
     let state = { projects: [], experiences: [], skills: [], services: [], settings: {}, messages: [] };
     let dashboardLoadSequence = 0;
@@ -1068,7 +1066,7 @@
         const res = await fetch(apiUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-            body: JSON.stringify({ ...payload, password: adminPass })
+            body: JSON.stringify({ ...payload, username: adminUser, password: adminPass })
         });
         const data = await res.json();
         if (!data.ok) throw new Error(data.error || 'Request gagal');
@@ -1078,19 +1076,18 @@
         return data;
     }
 
-    document.getElementById('api-url-input').value = apiUrl;
-    if (apiUrl && adminPass) loadDashboard().catch(err => showToast(err.message, false));
+    if (adminUser && adminPass) loadDashboard().catch(err => showToast(err.message, false));
 
     document.getElementById('login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        apiUrl = document.getElementById('api-url-input').value.trim();
+        adminUser = document.getElementById('admin-user-input').value.trim();
         adminPass = document.getElementById('admin-pass-input').value;
         const btn = document.getElementById('login-submit-btn');
         btn.disabled = true;
         btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> MENGHUBUNGKAN...';
         try {
             await apiCall({ action: 'verify_login' });
-            localStorage.setItem(STORAGE_URL_KEY, apiUrl);
+            sessionStorage.setItem(SESSION_USER_KEY, adminUser);
             sessionStorage.setItem(SESSION_PASS_KEY, adminPass);
             await loadDashboard();
             showToast('Login berhasil!');
@@ -1677,7 +1674,7 @@
 
     // ── Seed All Defaults ──
     document.getElementById('seed-all-btn').addEventListener('click', async () => {
-        if (!confirm('Import semua konten default portofolio (Projects, Experiences, Skills, Services, Settings) ke Google Sheets?')) return;
+        if (!confirm('Tambahkan konten default yang belum ada di Google Sheets? Data yang sudah tersimpan tidak akan ditimpa atau dihapus.')) return;
         try {
             await apiCall({
                 action: 'seed_all_defaults',
@@ -1688,7 +1685,7 @@
                 settings: DEFAULTS.settings
             });
             await loadDashboard();
-            showToast('Semua konten default berhasil di-import ke Spreadsheet!');
+            showToast('Default yang belum ada berhasil ditambahkan; data Spreadsheet yang sudah ada tetap utuh.');
         } catch (err) { showToast(err.message, false); }
     });
 
@@ -1709,6 +1706,7 @@
         }
     });
     document.getElementById('logout-btn').addEventListener('click', () => {
+        sessionStorage.removeItem(SESSION_USER_KEY);
         sessionStorage.removeItem(SESSION_PASS_KEY);
         location.reload();
     });
