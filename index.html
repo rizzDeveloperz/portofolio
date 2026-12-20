@@ -74,9 +74,15 @@
 
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet">
+    <script>
+            if (window.matchMedia('(min-width: 768px)').matches) {
+                document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"><\/script>');
+                document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"><\/script>');
+            }
+        </script>
 
     <script>
         window.tailwind = window.tailwind || {};
@@ -165,12 +171,7 @@
             pointer-events: all;
             transition: visibility 1s ease;
         }
-        .loader-curtain-top, .loader-curtain-bottom {
-            position: absolute; left: 0; right: 0; height: 50.5%;
-            background: #141210;
-            transition: transform 0.95s cubic-bezier(0.77, 0, 0.175, 1);
-            will-change: transform;
-        }
+        .loader-curtain-top, .loader-curtain-bottom { position: absolute; left: 0; right: 0; height: 50.5%; background: #141210; transition: transform 0.75s cubic-bezier(0.77, 0, 0.175, 1); will-change: transform; }
         .loader-curtain-top { top: 0; border-bottom: 1px solid rgba(217,169,79,0.22); }
         .loader-curtain-bottom { bottom: 0; border-top: 1px solid rgba(217,169,79,0.22); }
         .loader-center {
@@ -827,15 +828,23 @@
             .glass-panel { backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
             .aurora-blob { filter: blur(60px); }
             .grain-overlay { display: none; }
-            .exp-mobile-rail { transform-origin: top center; }
+            .exp-mobile-rail { transform-origin: top center; } }
+    /* ── POLISH / MOBILE NAV ── */
+    @media (max-width: 767px) {
+          #mobile-menu-btn { display: none !important; }
+          #home .hero-left h1 { min-width: 0; overflow-wrap: anywhere; }
         }
-    </style>
+
+        @media (max-width: 767px) and (max-height: 780px) {
+              .hero-social-row { display: none !important; }
+            }
+  </style>
 </head>
 
 <body class="bg-[#fbf6ea] text-[#241f1a] antialiased selection:bg-cyan-300 selection:text-[#241f1a] sheets-loading">
 
     <!-- ── SPLIT-CURTAIN EDITORIAL PAGE LOADER ── -->
-    <div id="page-loader">
+    <div id="page-loader" role="region" aria-label="Loading" aria-live="polite">
         <div class="loader-curtain-top"></div>
         <div class="loader-curtain-bottom"></div>
         <div class="loader-center">
@@ -884,7 +893,7 @@
     </div>
 
     <!-- ── TOAST ── -->
-    <div id="toast">
+    <div id="toast" role="region" aria-label="Notifikasi" aria-live="polite">
         <div class="toast-inner">
             <i id="toast-icon" class="fas fa-check-circle text-amber-400"></i>
             <span id="toast-msg">Pesan terkirim!</span>
@@ -895,7 +904,7 @@
     <div id="cursor-dot" class="hidden lg:block"></div>
     <div id="cursor-ring" class="hidden lg:block"><span id="cursor-label"></span></div>
 
-    <canvas id="rainCanvas" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none opacity-25 transition-opacity duration-500"></canvas>
+    <canvas id="rainCanvas" class="fixed top-0 left-0 w-full h-full -z-10 pointer-events-none opacity-25 transition-opacity duration-500" aria-hidden="true"></canvas>
     <div id="aurora-bg" class="fixed inset-0 -z-20 overflow-hidden pointer-events-none" aria-hidden="true">
         <div class="aurora-blob aurora-blob-1"></div>
         <div class="aurora-blob aurora-blob-2"></div>
@@ -904,7 +913,7 @@
     </div>
 
     <!-- ── DESKTOP CHAPTER INDICATOR DOTS (ALIGNED ON RIGHT RAIL AXIS) ── -->
-    <div class="chapter-nav hidden xl:flex" aria-label="Section indicators">
+    <div class="chapter-nav hidden xl:flex" role="navigation" aria-label="Section indicators">
         <a href="#home" data-chap="home" data-chap-title="00. Beranda" class="chapter-dot active"><span class="chapter-tip">00. Beranda</span></a>
         <a href="#about" data-chap="about" data-chap-title="01. Tentang" class="chapter-dot"><span class="chapter-tip">01. Tentang</span></a>
         <a href="#experience" data-chap="experience" data-chap-title="02. Perjalanan" class="chapter-dot"><span class="chapter-tip">02. Perjalanan</span></a>
@@ -923,13 +932,11 @@
     </div>
 
     <!-- ── RIGHT SIDEBAR (REFINED GLASS RAIL + QUICK COPY) ── -->
-    <div class="sidebar sidebar-r hidden lg:flex">
-        <button type="button" id="rail-copy-email" title="Salin Email" aria-label="Salin Email" class="sidebar-copy-btn btn-ripple" style="transition-delay:0.9s">
-            <i class="far fa-copy"></i>
-        </button>
-        <a href="mailto:rizqifadhillah31@gmail.com" class="sidebar-email" style="transition-delay:1.0s">
-            rizqifadhillah31@gmail.com
-        </a>
+    <div class="sidebar sidebar-r hidden lg:flex" role="complementary" aria-label="Sidebar kontak">
+                <button type="button" id="rail-copy-email" title="Salin Email" aria-label="Salin Email" class="sidebar-copy-btn btn-ripple" style="transition-delay:0.9s">
+                    <i class="far fa-copy"></i>
+                </button>
+                <a href="mailto:rizqifadhillah31@gmail.com" class="sidebar-email" aria-label="Email" style="transition-delay:1.0s"> rizqifadhillah31@gmail.com </a>
         <div class="sidebar-line"></div>
     </div>
 
@@ -943,8 +950,8 @@
 
     <!-- ── MOBILE QUICK-CONTACT FAB (BOTTOM-RIGHT) ── -->
     <div id="fab-backdrop"></div>
-    <div id="fab-wrap" class="md:hidden fixed right-4 z-50" style="bottom: calc(84px + env(safe-area-inset-bottom));">
-        <div id="fab-options" class="flex flex-col items-end gap-3 mb-3">
+    <div id="fab-wrap" class="md:hidden fixed right-4 z-50" style="bottom: calc(140px + env(safe-area-inset-bottom));">
+        <div id="fab-options" class="flex flex-col items-end gap-3 mb-3" role="region" aria-label="Tautan kontak cepat">
             <a href="https://t.me/thisriz" target="_blank" rel="noopener noreferrer" class="fab-option flex items-center gap-2.5 pl-4 pr-1 py-1 rounded-full glass-panel text-xs font-mono font-semibold btn-ripple">
                 Telegram <span class="w-9 h-9 rounded-full bg-[#229ED9] text-white flex items-center justify-center text-sm shrink-0"><i class="fab fa-telegram-plane"></i></span>
             </a>
@@ -961,7 +968,7 @@
     </div>
 
     <!-- ── MOBILE BOTTOM TAB BAR ── -->
-    <nav id="mobile-tabbar" class="md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-stretch justify-around" style="padding-bottom: env(safe-area-inset-bottom);">
+    <nav id="mobile-tabbar" class="md:hidden fixed bottom-0 left-0 right-0 z-50 flex items-stretch justify-around" aria-label="Navigasi mobile" style="padding-bottom: env(safe-area-inset-bottom);">
         <a href="#home" data-tab="home" class="tab-link flex-1 flex flex-col items-center justify-center gap-1 py-2.5 text-[10px] font-mono tracking-wide">
             <i class="fas fa-house text-base"></i><span data-i18n="nav_home">BERANDA</span>
         </a>
@@ -981,7 +988,7 @@
     </nav>
 
     <!-- ── NAVBAR ── -->
-    <nav id="navbar" class="fixed w-full z-50 py-3.5 md:py-4 transition-all duration-300">
+    <nav id="navbar" class="fixed w-full z-50 py-3.5 md:py-4 transition-all duration-300" aria-label="Navigasi utama">
         <div class="container mx-auto px-5 sm:px-8 md:px-12 flex justify-between items-center">
             <a href="#home" class="text-xl sm:text-2xl font-mono font-bold glow-text">&lt;RFN/&gt;</a>
 
@@ -1025,9 +1032,9 @@
                 <i class="fab fa-telegram-plane"></i> <span data-i18n="hero_cta_contact">HUBUNGI SAYA</span>
             </a>
             <div class="menu-socials mt-4">
-                <a href="https://instagram.com/rizqiifadhillah" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-pink-500 transition-colors"><i class="fab fa-instagram"></i></a>
-                <a href="https://t.me/thisriz" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-cyan-600 transition-colors"><i class="fab fa-telegram-plane"></i></a>
-                <a href="https://github.com/rizzDeveloperz" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-gray-900 transition-colors"><i class="fab fa-github"></i></a>
+                <a href="https://instagram.com/rizqiifadhillah" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-pink-500 transition-colors" aria-label="Instagram"><i class="fab fa-instagram"></i></a>
+                 <a href="https://t.me/thisriz" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-cyan-600 transition-colors" aria-label="Telegram"><i class="fab fa-telegram-plane"></i></a>
+                 <a href="https://github.com/rizzDeveloperz" target="_blank" rel="noopener noreferrer" class="text-gray-500 hover:text-gray-900 transition-colors" aria-label="GitHub"><i class="fab fa-github"></i></a>
             </div>
         </div>
     </nav>
@@ -1057,7 +1064,7 @@
                         <div class="absolute inset-0 rounded-full bg-cyan-400/25 blur-xl"></div>
                         <div class="relative w-full h-full rounded-full p-[2.5px] bg-gradient-to-br from-cyan-400 via-amber-600 to-cyan-200 shadow-lg">
                             <div class="relative w-full h-full rounded-full overflow-hidden bg-gradient-to-br from-[#231d17] to-[#141210] border border-white/80">
-                                <img src="me.png" alt="Rizqi Fadhillah Nursalim, freelance web developer dan bot automation developer" width="512" height="512" loading="eager" fetchpriority="high" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                                <img src="me.webp" alt="Rizqi Fadhillah Nursalim, freelance web developer dan bot automation developer" width="512" height="512" loading="eager" fetchpriority="high" class="w-full h-full object-cover rounded-full" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                 <div class="hidden absolute inset-0 flex-col items-center justify-center rounded-full text-amber-300">
                                     <i class="fas fa-user-astronaut text-2xl sm:text-3xl mb-1"></i>
                                     <span class="font-mono text-[8px] sm:text-[9px] tracking-widest text-amber-200/80">RFN.DEV</span>
@@ -1092,7 +1099,7 @@
                     </a>
                 </div>
 
-                <div class="hero-anim flex flex-wrap items-center gap-x-6 gap-y-3 mt-8 lg:hidden">
+                <div class="hero-anim hero-social-row flex flex-wrap items-center gap-x-6 gap-y-3 mt-8 lg:hidden">
                     <a href="https://instagram.com/rizqiifadhillah" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="soc-icon text-xl text-[#7c6f5e]"><i class="fab fa-instagram"></i></a>
                     <a href="https://t.me/thisriz" target="_blank" rel="noopener noreferrer" aria-label="Telegram" class="soc-icon text-xl text-[#7c6f5e]"><i class="fab fa-telegram-plane"></i></a>
                     <a href="https://github.com/rizzDeveloperz" target="_blank" rel="noopener noreferrer" aria-label="GitHub" class="soc-icon text-xl text-[#7c6f5e]"><i class="fab fa-github"></i></a>
@@ -1111,14 +1118,14 @@
                         <span class="text-gray-400 text-xs font-mono ml-3">bash ~ rfn-shell</span>
                         <span class="ml-auto text-emerald-400/90 text-[10px] font-mono flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>LIVE</span>
                     </div>
-                    <div class="term-body" id="term-out"></div>
+                    <div class="term-body" id="term-out" role="region" aria-label="Output terminal" tabindex="0"></div>
                     <!-- Real Interactive Input Prompt -->
                     <form id="term-form" class="px-4 py-2 bg-[#0d1018] border-t border-white/5 flex items-center gap-2 font-mono text-xs">
                         <span class="t-prompt">$</span>
                         <input id="term-input" type="text" autocomplete="off" spellcheck="false" placeholder="ketik 'help' atau klik chip..." class="bg-transparent border-none text-slate-100 placeholder-slate-500 focus:outline-none w-full text-xs font-mono" />
                     </form>
                     <div class="px-4 py-2.5 bg-[#0a0d14] border-t border-white/5 flex flex-wrap items-center gap-1.5">
-                        <span class="text-[10px] font-mono text-gray-500 mr-1">run:</span>
+                        <span class="text-[10px] font-mono text-slate-400 mr-1">run:</span>
                         <button type="button" class="term-chip" data-term-cmd="help">help</button>
                         <button type="button" class="term-chip" data-term-cmd="stack">stack</button>
                         <button type="button" class="term-chip" data-term-cmd="bots">bots</button>
@@ -1735,7 +1742,7 @@
                                 <h3 class="text-lg sm:text-xl font-bold text-[#241f1a] group-hover:text-cyan-700 transition-colors" data-i18n="port6_title">Portfolio v2 — RFN</h3>
                                 <div class="flex items-center gap-3 ml-3 flex-shrink-0">
                                     <button type="button" class="open-case-btn text-xs font-mono text-cyan-700 hover:underline font-bold" data-project-id="portfolio-v2" data-i18n="case_btn">Detail →</button>
-                                    <a href="#home" class="text-[#7c6f5e] hover:text-cyan-700 transition-colors text-sm"><i class="fas fa-arrow-up-right-from-square text-lg"></i></a>
+                                    <a href="#home" class="text-[#7c6f5e] hover:text-cyan-700 transition-colors text-sm" aria-label="Kembali ke Beranda"><i class="fas fa-arrow-up-right-from-square text-lg"></i></a>
                                 </div>
                             </div>
                             <p class="text-[#5c5144] text-sm leading-relaxed" data-i18n="port6_desc">Portofolio ini! Single-file dengan custom cursor, ScrollTrigger per-halaman, 3D tilt cards, glassmorphism hangat, bilingual ID/EN toggle, dan Brittany Chiang-style sidebars.</p>
@@ -1821,7 +1828,7 @@
                             </div>
                             <div class="flex gap-3 text-[#7c6f5e]">
                                 <span class="text-xs font-mono bg-emerald-500/15 text-emerald-800 border border-emerald-500/30 px-2 py-0.5 rounded-full">🎮 Playable</span>
-                                <a href="https://rfnofficial.my.id/flappy" target="_blank" rel="noopener noreferrer" class="hover:text-sky-700 transition-colors"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                                <a href="https://rfnofficial.my.id/flappy" target="_blank" rel="noopener noreferrer" class="hover:text-sky-700 transition-colors" aria-label="Buka Flappy Bird"><i class="fas fa-arrow-up-right-from-square"></i></a>
                             </div>
                         </div>
                         <h3 class="font-bold mb-2 text-[#241f1a] group-hover:text-sky-700 transition-colors" data-i18n="port7_title">Simple Flappy Bird</h3>
@@ -1878,8 +1885,8 @@
                             <div class="mt-5 p-3 rounded-xl bg-black/35 border border-white/10 text-[11px] leading-relaxed">
                                 <div class="text-amber-300/90 font-bold mb-1">// live_payload_preview.json</div>
                                 <div class="text-slate-400">{</div>
-                                <div class="ml-3"><span class="t-key">"from"</span>: <span id="live-payload-name" class="t-str">"guest"</span>,</div>
-                                <div class="ml-3"><span class="t-key">"chars"</span>: <span id="live-payload-len" class="text-sky-300">0</span>,</div>
+                                <div class="ml-3 text-emerald-200"><span class="t-key">"from"</span>: <span id="live-payload-name" class="t-str">"guest"</span>,</div>
+                                 <div class="ml-3 text-sky-300"><span class="t-key">"chars"</span>: <span id="live-payload-len" class="text-sky-300">0</span>,</div>
                                 <div class="ml-3"><span class="t-key">"ready"</span>: <span id="live-payload-ready" class="text-amber-400">false</span></div>
                                 <div class="text-slate-400">}</div>
                             </div>
@@ -2360,10 +2367,7 @@
         });
         playHeroEntrance();
     }
-    window.addEventListener('load', () => setTimeout(() => {
-        loaderDelayPassed = true;
-        finishLoader();
-    }, 1050));
+    window.addEventListener('load', () => setTimeout(() => { loaderDelayPassed = true; finishLoader(); }, 650));
     window.addEventListener('rfn-sheets-ready', finishLoader);
 
     // ── TOAST SYSTEM ───────────────────────────────────────────────────────────────
@@ -2986,12 +2990,10 @@
     // ══════════════════════════════════════════════════════════════════════════════
     const REDUCE = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Loader: persentase hidup
+    // Loader: persentase (statis agar tidak bergantung pada GSAP)
     (function () {
         const lp = document.getElementById('loader-pct');
-        if (!lp || !window.gsap) return;
-        const o = { v: 0 };
-        gsap.to(o, { v: 100, duration: 1.05, ease: 'power2.inOut', onUpdate: () => { lp.textContent = 'CRAFTING EXPERIENCE — ' + Math.round(o.v) + '%'; } });
+        if (lp) lp.textContent = 'CRAFTING EXPERIENCE — 100%';
     })();
 
     // Split helpers (mask reveal)
@@ -3785,7 +3787,7 @@
                                     <h3 class="text-lg sm:text-xl font-bold text-[#241f1a]">${esc(titleText)}</h3>
                                     <div class="flex items-center gap-3 ml-3 shrink-0">
                                         <button type="button" class="open-case-btn text-xs font-mono text-cyan-700 hover:underline font-bold" data-project-id="${esc(p.id)}">${btnText}</button>
-                                        <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" class="text-[#7c6f5e] hover:text-cyan-700"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                                        <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" class="text-[#7c6f5e] hover:text-cyan-700" aria-label="${esc(p.linkLabel && p.linkLabel.id ? p.linkLabel.id : 'Buka tautan')}"><i class="fas fa-arrow-up-right-from-square"></i></a>
                                     </div>
                                 </div>
                                 <p class="text-[#5c5144] text-sm leading-relaxed">${esc(descText)}</p>
@@ -3811,7 +3813,7 @@
                             <div class="w-10 h-10 rounded-lg ${th.iconBg} flex items-center justify-center"><i class="${esc(p.icon)}"></i></div>
                             <div class="flex gap-3 text-[#7c6f5e]">
                                 <span class="text-xs font-mono bg-amber-500/15 text-amber-800 border border-amber-500/30 px-2 py-0.5 rounded-full">${esc(p.badge)}</span>
-                                <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-700"><i class="fas fa-arrow-up-right-from-square"></i></a>
+                                <a href="${esc(p.link)}" target="_blank" rel="noopener noreferrer" class="hover:text-cyan-700" aria-label="${esc(p.linkLabel && p.linkLabel.id ? p.linkLabel.id : 'Buka tautan')}"><i class="fas fa-arrow-up-right-from-square"></i></a>
                             </div>
                         </div>
                         <h3 class="font-bold mb-2 text-[#241f1a]">${esc(titleText)}</h3>
